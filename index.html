@@ -1,181 +1,14 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="BCN Guía" />
-  <meta name="format-detection" content="telephone=no" />
-  <meta id="metaThemeColor" name="theme-color" content="#F5F5F7" />
-  <title>BCN & Montserrat · Guía Inteligente</title>
-
-  <!-- Dynamic Apple Touch Icon & Manifest (generated on boot via Canvas) -->
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
-  <link id="faviconLink" rel="icon" type="image/png" href="" />
-  <link id="pwaManifest" rel="manifest" href="" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            accent: '#007AFF',
-            ok: '#34C759',
-            warn: '#FF9F0A',
-            danger: '#FF3B30',
-            surfaceLight: '#FFFFFF',
-            bgLight: '#F5F5F7',
-            surfaceDark: '#1C1C1E',
-            bgDark: '#000000'
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Leaflet 1.9.4 (Free, No API Key) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <style>
-    :root {
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
-      --bg: #F5F5F7;
-      --text: #1D1D1F;
-    }
-    html.dark {
-      --bg: #000000;
-      --text: #F5F5F7;
-    }
-    html, body {
-      height: 100%;
-      width: 100%;
-      overflow-x: hidden;
-      overscroll-behavior-y: none;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-font-smoothing: antialiased;
-      background-color: var(--bg);
-      color: var(--text);
-    }
-
-    .pt-safe { padding-top: calc(0.55rem + var(--sat)); }
-    .pb-safe-nav { padding-bottom: calc(0.35rem + var(--sab)); }
-    .pb-page { padding-bottom: calc(7.5rem + var(--sab)); }
-
-    .ios-glass {
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-    }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Dedicated drag handle for smooth iPhone touch reorder */
-    .drag-handle {
-      touch-action: none;
-      cursor: grab;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    .drag-handle:active { cursor: grabbing; }
-    .card-dragging {
-      opacity: 0.94;
-      transform: scale(1.015);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
-      z-index: 40;
-      position: relative;
-      border-color: #007AFF !important;
-    }
-
-    /* Leaflet Custom Pins */
-    .pin {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-      height: 30px;
-      border-radius: 9999px;
-      font-weight: 700;
-      font-size: 12px;
-      color: #FFFFFF;
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
-      position: relative;
-    }
-    .pin-pending { background: #2C2C2E; }
-    .pin-done { background: #34C759; opacity: 0.85; }
-    .pin-next {
-      background: #007AFF;
-      width: 35px;
-      height: 35px;
-      font-size: 13px;
-      animation: pulse-ring 2s infinite;
-    }
-    .pin-home { background: #FF3B30; width: 32px; height: 32px; font-size: 14px; }
-    .pin-transit { background: #5856D6; width: 24px; height: 24px; font-size: 9px; border-width: 2px; }
-    .pin-lock {
-      position: absolute;
-      top: -5px;
-      right: -5px;
-      width: 14px;
-      height: 14px;
-      border-radius: 9999px;
-      background: #FF9F0A;
-      color: #1C1C1E;
-      font-size: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1.5px solid #FFFFFF;
-    }
-    .pin-user {
-      width: 18px;
-      height: 18px;
-      border-radius: 9999px;
-      background: #007AFF;
-      border: 3px solid #FFFFFF;
-      box-shadow: 0 0 0 6px rgba(0, 122, 255, 0.25);
-    }
-
-    @keyframes pulse-ring {
-      0% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.5); }
-      70% { box-shadow: 0 0 0 12px rgba(0, 122, 255, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0); }
-    }
-
-    /* Apple Maps Bottom Sheet */
-    #mapSheet { transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-    #mapSheet.sheet-collapsed { height: 112px; }
-    #mapSheet.sheet-half { height: 46%; }
-    #mapSheet.sheet-expanded { height: 78%; }
-
-    .slide-up { animation: slideUp 0.22s ease-out; }
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
-</head>
-<body class="font-sans flex flex-col min-h-screen">
-
+<!-- ... existing code ... -->
   <!-- ==================== TOP iOS HEADER ==================== -->
   <header class="sticky top-0 z-30 bg-white/85 dark:bg-[#1C1C1E]/85 ios-glass border-b border-black/[0.08] dark:border-white/[0.08] pt-safe">
     <div class="max-w-3xl mx-auto px-4 pb-2.5 space-y-2">
       <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h1 class="text-[17px] font-bold tracking-tight truncate">BCN & Montserrat</h1>
-          <p id="headerSubtitle" class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] truncate">Lunes 7 dic · Gaudí y Luces</p>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="headerAppIcon" src="" alt="BCN Guía" class="w-8 h-8 rounded-[9px] shadow-sm border border-black/10 dark:border-white/15 shrink-0" />
+          <div class="min-w-0">
+            <h1 class="text-[17px] font-bold tracking-tight truncate">BCN & Montserrat</h1>
+            <p id="headerSubtitle" class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] truncate">Lunes 7 dic · Ruta 100 % Gratis</p>
+          </div>
         </div>
         <!-- Discreet GPS Eco Pill -->
         <button onclick="cycleGpsMode()" id="gpsPillBtn" class="min-h-[34px] px-3 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.1] text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition shrink-0">
@@ -183,119 +16,7 @@
           <span id="gpsPillText">GPS: Eco</span>
         </button>
       </div>
-
-      <!-- Segmented Day Selector + Clean Progress -->
-      <div class="flex items-center gap-3">
-        <div class="flex-1 bg-black/[0.06] dark:bg-white/[0.1] p-0.5 rounded-[10px] grid grid-cols-3 gap-0.5">
-          <button onclick="selectDay(1)" id="dayBtn-1" class="py-1.5 rounded-[8px] text-[12px] font-medium transition">Dom 6 ✓</button>
-          <button onclick="selectDay(2)" id="dayBtn-2" class="py-1.5 rounded-[8px] text-[12px] font-semibold transition">Lun 7</button>
-          <button onclick="selectDay(3)" id="dayBtn-3" class="py-1.5 rounded-[8px] text-[12px] font-medium transition">Mar 8</button>
-        </div>
-        <div class="w-16 shrink-0 text-right">
-          <div id="progressText" class="text-[11px] font-bold text-accent">0/6</div>
-          <div class="w-full h-1.5 bg-black/10 dark:bg-white/10 rounded-full overflow-hidden mt-0.5">
-            <div id="progressBar" class="h-full bg-accent rounded-full transition-all duration-300" style="width:0%"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- ==================== PROXIMITY AUDIO RADAR BANNER (< 150m) ==================== -->
-  <div id="radarBanner" class="hidden fixed top-[108px] inset-x-0 z-40 px-4 pointer-events-none">
-    <div class="max-w-3xl mx-auto pointer-events-auto bg-[#1C1C1E] dark:bg-white text-white dark:text-[#1C1C1E] rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3 slide-up">
-      <div class="min-w-0">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-accent">Estás junto a (<span id="radarDist">80 m</span>)</div>
-        <div id="radarTitle" class="text-[13px] font-bold truncate mt-0.5"></div>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="radarPlayBtn" class="min-h-[36px] px-3 rounded-xl bg-accent text-white text-xs font-bold flex items-center gap-1.5 active:scale-95">
-          <i data-lucide="headphones" class="w-3.5 h-3.5"></i> Escuchar
-        </button>
-        <button onclick="dismissRadar()" class="min-h-[36px] px-2 rounded-xl opacity-70 hover:opacity-100" aria-label="Cerrar">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="flex-1 w-full max-w-3xl mx-auto relative">
-
-    <!-- ==================== TAB 1: RUTA (THINGS 3 CLEAN STYLE) ==================== -->
-    <section id="tab-ruta" class="px-4 py-4 space-y-3.5 pb-page">
-      <!-- Compact Action Bar -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <button onclick="locateOnce()" class="min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-xs font-semibold flex items-center gap-1.5 active:scale-95 shadow-sm">
-            <i data-lucide="locate-fixed" class="w-3.5 h-3.5 text-accent"></i> Ubicarme
-          </button>
-          <button onclick="optimizeByProximity()" class="min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-xs font-semibold flex items-center gap-1.5 active:scale-95 shadow-sm">
-            <i data-lucide="route" class="w-3.5 h-3.5 text-accent"></i> Cercanía
-          </button>
-        </div>
-        <button onclick="openStopFormModal()" class="min-h-[38px] px-3.5 rounded-xl bg-accent text-white text-xs font-bold flex items-center gap-1 active:scale-95 shadow-sm">
-          <i data-lucide="plus" class="w-4 h-4"></i> Añadir
-        </button>
-      </div>
-
-      <!-- Next Leg Summary (GPS -> Next Pending Stop) -->
-      <div id="nextLegCard" class="hidden bg-accent/[0.08] dark:bg-accent/[0.15] border border-accent/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-accent">Siguiente desde tu ubicación</div>
-          <div id="nextLegTitle" class="text-[14px] font-bold truncate mt-0.5"></div>
-          <div id="nextLegMeta" class="text-[11px] text-[#6E6E73] dark:text-[#AEAEB2] mt-0.5"></div>
-        </div>
-        <button onclick="switchTab('mapa')" class="min-h-[38px] px-3 rounded-xl bg-accent text-white text-xs font-bold shrink-0 active:scale-95">Ver mapa</button>
-      </div>
-
-      <!-- Clean Progressive-Disclosure Stops List -->
-      <div id="stopsList" class="space-y-2.5"></div>
-    </section>
-
-    <!-- ==================== TAB 2: MAPA (FULLSCREEN + BOTTOM SHEET) ==================== -->
-    <section id="tab-mapa" class="hidden fixed inset-x-0 z-10 bg-black/5 dark:bg-black" style="top: calc(100px + var(--sat)); bottom: calc(64px + var(--sab));">
-      <div id="map" class="w-full h-full z-0"></div>
-
-      <!-- Floating Status Pills -->
-      <div class="absolute top-3 left-3 right-16 z-[400] flex flex-wrap items-center gap-1.5 pointer-events-none">
-        <div id="routeOfflinePill" class="hidden pointer-events-auto px-3 py-1.5 rounded-full bg-white/95 dark:bg-[#1C1C1E]/95 ios-glass shadow-md border border-black/10 dark:border-white/10 text-[11px] font-semibold">
-          Ruta estimada (offline)
-        </div>
-        <div id="simPill" class="hidden pointer-events-auto px-3 py-1.5 rounded-full bg-accent text-white shadow-md text-[11px] font-semibold flex items-center gap-2">
-          <span>Toca el mapa para simular GPS</span>
-          <button onclick="toggleSimMode(false)" class="underline font-bold">Salir</button>
-        </div>
-      </div>
-
-      <!-- Floating Map Controls (44x44px) -->
-      <div class="absolute top-3 right-3 z-[400] flex flex-col gap-2">
-        <button onclick="centerOnUser()" aria-label="Mi ubicación" class="w-11 h-11 rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 ios-glass shadow-md border border-black/10 dark:border-white/10 text-accent flex items-center justify-center active:scale-95">
-          <i data-lucide="locate-fixed" class="w-5 h-5"></i>
-        </button>
-        <button onclick="fitMapToDay()" aria-label="Encuadrar ruta" class="w-11 h-11 rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 ios-glass shadow-md border border-black/10 dark:border-white/10 flex items-center justify-center active:scale-95">
-          <i data-lucide="maximize-2" class="w-5 h-5"></i>
-        </button>
-        <button onclick="cycleMapLayer()" aria-label="Cambiar capa" class="w-11 h-11 rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 ios-glass shadow-md border border-black/10 dark:border-white/10 flex items-center justify-center active:scale-95">
-          <i data-lucide="layers" class="w-5 h-5"></i>
-        </button>
-        <button onclick="toggleTransitLayer()" id="btnTransit" aria-label="Alojamiento y estaciones" class="w-11 h-11 rounded-2xl bg-accent text-white shadow-md flex items-center justify-center active:scale-95">
-          <i data-lucide="train-front" class="w-5 h-5"></i>
-        </button>
-        <button onclick="toggleSimMode()" id="btnSim" aria-label="Simular GPS" class="w-11 h-11 rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 ios-glass shadow-md border border-black/10 dark:border-white/10 flex items-center justify-center active:scale-95">
-          <i data-lucide="crosshair" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <!-- Apple Maps Bottom Sheet -->
-      <div id="mapSheet" class="sheet-collapsed absolute bottom-0 inset-x-0 z-[450] bg-white/95 dark:bg-[#1C1C1E]/95 ios-glass rounded-t-[24px] shadow-[0_-8px_30px_rgba(0,0,0,0.16)] border-t border-black/10 dark:border-white/10 flex flex-col overflow-hidden">
-        <div onclick="cycleSheetState()" class="w-full py-2.5 flex items-center justify-center cursor-pointer shrink-0 select-none">
-          <div class="w-10 h-1.5 rounded-full bg-black/20 dark:bg-white/25"></div>
-        </div>
-        <div id="sheetContent" class="px-4 pb-5 overflow-y-auto flex-1 space-y-3"></div>
-      </div>
-    </section>
-
+<!-- ... existing code ... -->
     <!-- ==================== TAB 3: AUDIOGUÍA ==================== -->
     <section id="tab-audio" class="hidden px-4 py-4 space-y-4 pb-page">
       <!-- Proximity Radar Toggle Card -->
@@ -310,25 +31,52 @@
         </label>
       </div>
 
+      <!-- Smart Spanish Voice Selector & Natural Speech Controls -->
+      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-[14px] font-bold">Voz de la Audioguía</h3>
+            <p class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">Lectura frase a frase con pausas naturales (sin cortes en iOS).</p>
+          </div>
+          <span id="voiceQualityBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent/10 text-accent shrink-0">Estándar</span>
+        </div>
+        <div class="flex gap-2">
+          <select id="voiceSelect" onchange="selectVoiceByUri(this.value)" class="flex-1 min-h-[42px] px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-xs font-semibold truncate"></select>
+          <button onclick="testSelectedVoice()" class="min-h-[42px] px-3.5 rounded-xl bg-accent text-white text-xs font-bold shrink-0 active:scale-95">Probar voz</button>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <label class="flex items-center gap-2 text-xs font-medium text-[#6E6E73] dark:text-[#AEAEB2] cursor-pointer">
+            <input type="checkbox" id="chimeToggle" onchange="toggleAudioChime(this.checked)" class="w-4 h-4 rounded text-accent" />
+            Tono suave al iniciar audio
+          </label>
+          <span class="text-[11px] font-semibold text-accent" id="voiceRateLabel">0.95x</span>
+        </div>
+        <!-- Discreet iOS Enhanced Voice Tip -->
+        <div class="p-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.05] text-[11px] text-[#6E6E73] dark:text-[#AEAEB2] leading-relaxed">
+          <strong class="text-[#1D1D1F] dark:text-white">Consejo iPhone (voz ultra-natural gratis):</strong> Ve a <em>Ajustes → Accesibilidad → Contenido leído → Voces → Español</em> y descarga <strong>Mónica (Mejorada)</strong> o <strong>Jorge (Mejorado)</strong>. La app la elegirá automáticamente.
+        </div>
+      </div>
+
       <!-- Audio Catalog -->
       <div id="audioCatalog" class="space-y-2.5"></div>
     </section>
 
-    <!-- ==================== TAB 4: MÁS (COMIDA/EXTRAS, QR, GASTOS, FOTOS, AJUSTES) ==================== -->
+    <!-- ==================== TAB 4: MÁS (COMIDA/EXTRAS, QR, GASTOS, FOTOS, INSTALAR iOS, AJUSTES) ==================== -->
     <section id="tab-mas" class="hidden px-4 py-4 space-y-4 pb-page">
       <!-- Subtabs Bar -->
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
         <button onclick="selectMoreSub('extras')" id="moreBtn-extras" class="px-3.5 py-2 rounded-full text-xs font-semibold shrink-0 transition">Comida y Extras</button>
-        <button onclick="selectMoreSub('tickets')" id="moreBtn-tickets" class="px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition">Billetes QR</button>
         <button onclick="selectMoreSub('gastos')" id="moreBtn-gastos" class="px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition">Gastos</button>
         <button onclick="selectMoreSub('fotos')" id="moreBtn-fotos" class="px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition">Fotos</button>
+        <button onclick="selectMoreSub('instalar')" id="moreBtn-instalar" class="px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition">Instalar iOS</button>
+        <button onclick="selectMoreSub('tickets')" id="moreBtn-tickets" class="px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition">Billetes QR</button>
         <button onclick="selectMoreSub('ajustes')" id="moreBtn-ajustes" class="px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition">Ajustes</button>
       </div>
 
       <!-- Subpanel: Comida y Extras (1-tap add to Monday) -->
       <div id="morePanel-extras" class="space-y-4">
         <div class="space-y-2">
-          <h3 class="text-[13px] font-bold uppercase tracking-wider text-[#6E6E73] dark:text-[#8E8E93] px-1">Paradas Extra / Plan B (Lunes 7)</h3>
+          <h3 class="text-[13px] font-bold uppercase tracking-wider text-[#6E6E73] dark:text-[#8E8E93] px-1">Extras Gratuitos (Lunes 7)</h3>
           <div id="extrasPlacesList" class="space-y-2"></div>
         </div>
         <div class="space-y-2">
@@ -337,98 +85,26 @@
         </div>
       </div>
 
-      <!-- Subpanel: Billetes QR (IndexedDB) -->
-      <div id="morePanel-tickets" class="hidden space-y-2.5"></div>
-
-      <!-- Subpanel: Gastos (2 personas) -->
-      <div id="morePanel-gastos" class="hidden space-y-3.5">
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 border border-black/[0.06] dark:border-white/[0.08]">
-            <div class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">Gasto Real</div>
-            <div id="expTotal" class="text-xl font-bold mt-0.5">0,00 €</div>
+      <!-- Subpanel: Instalar en iOS con vista previa del nuevo icono -->
+      <div id="morePanel-instalar" class="hidden space-y-3.5">
+        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-5 border border-black/[0.06] dark:border-white/[0.08] flex flex-col items-center text-center space-y-3">
+          <img id="previewAppIcon" src="" alt="Icono BCN Guía" class="w-24 h-24 rounded-[22px] shadow-xl border border-black/10 dark:border-white/15" />
+          <div>
+            <h3 class="text-[16px] font-bold">BCN & Montserrat · Guía</h3>
+            <p class="text-xs text-[#6E6E73] dark:text-[#8E8E93] mt-0.5">Icono HD (180×180 & 512×512) · Silueta Sagrada Família + Estrella de 12 puntas</p>
           </div>
-          <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 border border-black/[0.06] dark:border-white/[0.08]">
-            <div class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">Por persona</div>
-            <div id="expPerPerson" class="text-xl font-bold text-accent mt-0.5">0,00 €</div>
-          </div>
+          <div id="pwaStatusBadge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-accent/10 text-accent"></div>
         </div>
-        <form onsubmit="addExpense(event)" class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 border border-black/[0.06] dark:border-white/[0.08] flex gap-2">
-          <input type="text" id="expTitle" required maxlength="60" placeholder="Concepto (ej. Tapas)" class="flex-1 min-h-[42px] px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-xs" />
-          <input type="number" id="expAmount" required step="0.01" min="0" placeholder="€" class="w-20 min-h-[42px] px-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-xs" />
-          <button type="submit" class="min-h-[42px] px-4 rounded-xl bg-accent text-white text-xs font-bold">Añadir</button>
-        </form>
-        <div id="expensesList" class="space-y-2"></div>
-      </div>
-
-      <!-- Subpanel: Fotos (IndexedDB sin EXIF) -->
-      <div id="morePanel-fotos" class="hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-[14px] font-bold">Álbum del Viaje (IndexedDB)</h3>
-          <button onclick="openPhotoModal()" class="min-h-[36px] px-3.5 rounded-full bg-accent text-white text-xs font-bold flex items-center gap-1.5">
-            <i data-lucide="camera" class="w-3.5 h-3.5"></i> Subir foto
-          </button>
-        </div>
-        <div id="photosGrid"></div>
-      </div>
-
-      <!-- Subpanel: Ajustes, Backup & Autodiagnóstico -->
-      <div id="morePanel-ajustes" class="hidden space-y-3.5">
-        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] space-y-3">
-          <h3 class="text-[14px] font-bold">Apariencia</h3>
-          <div class="grid grid-cols-3 gap-1 bg-black/[0.05] dark:bg-white/[0.08] p-1 rounded-xl">
-            <button onclick="setTheme('auto')" id="th-auto" class="py-2 rounded-lg text-xs font-semibold">Auto</button>
-            <button onclick="setTheme('light')" id="th-light" class="py-2 rounded-lg text-xs font-semibold">Claro</button>
-            <button onclick="setTheme('dark')" id="th-dark" class="py-2 rounded-lg text-xs font-semibold">Oscuro</button>
-          </div>
-        </div>
-
-        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] space-y-3">
-          <h3 class="text-[14px] font-bold">Modo GPS (Ahorro de batería)</h3>
-          <div class="grid grid-cols-3 gap-1 bg-black/[0.05] dark:bg-white/[0.08] p-1 rounded-xl">
-            <button onclick="setGpsMode('eco')" id="gm-eco" class="py-2 rounded-lg text-xs font-semibold">Eco (60s)</button>
-            <button onclick="setGpsMode('precise')" id="gm-precise" class="py-2 rounded-lg text-xs font-semibold">Preciso</button>
-            <button onclick="setGpsMode('manual')" id="gm-manual" class="py-2 rounded-lg text-xs font-semibold">Manual</button>
-          </div>
-          <p class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">El GPS se pausa automáticamente al apagar la pantalla o cambiar de app.</p>
-        </div>
-
-        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-[14px] font-bold">Autodiagnóstico</h3>
-            <button onclick="runDiagnostics()" class="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold">Comprobar</button>
-          </div>
-          <div id="diagOutput" class="space-y-1.5 text-xs text-[#6E6E73] dark:text-[#8E8E93]">Pulsa Comprobar para verificar IndexedDB, GPS, OSRM, Web Speech y XSS.</div>
-        </div>
-
-        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] space-y-2.5">
-          <h3 class="text-[14px] font-bold">Copia de Seguridad (JSON)</h3>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="exportJson()" class="min-h-[42px] rounded-xl bg-black/[0.05] dark:bg-white/[0.1] text-xs font-bold">Exportar .json</button>
-            <label class="min-h-[42px] rounded-xl bg-black/[0.05] dark:bg-white/[0.1] text-xs font-bold flex items-center justify-center cursor-pointer">
-              Importar .json
-              <input type="file" accept="application/json" onchange="importJson(event)" class="hidden" />
-            </label>
-          </div>
-          <button onclick="openModal('resetModal')" class="w-full min-h-[42px] rounded-xl border border-danger/40 text-danger text-xs font-bold">Restaurar itinerario inicial</button>
+        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] space-y-2.5 text-xs text-[#6E6E73] dark:text-[#AEAEB2]">
+          <div class="font-bold text-[#1D1D1F] dark:text-white text-[13px]">Cómo instalarla en tu iPhone</div>
+          <p>1. Abre esta URL HTTPS en <strong>Safari</strong> (no Chrome ni Opera).</p>
+          <p>2. Toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba).</p>
+          <p>3. Selecciona <strong>«Añadir a la pantalla de inicio»</strong> y pulsa <strong>Añadir</strong>.</p>
+          <p>4. Si ya tenías una versión anterior instalada, bórrala primero y añádela de nuevo para ver el nuevo icono.</p>
         </div>
       </div>
-    </section>
-  </main>
-
-  <!-- ==================== FLOATING PODCAST-STYLE AUDIO PLAYER ==================== -->
-  <div id="miniPlayer" class="hidden fixed inset-x-0 z-40 px-3" style="bottom: calc(70px + var(--sab));">
-    <div class="max-w-3xl mx-auto bg-[#1C1C1E]/95 dark:bg-[#2C2C2E]/95 ios-glass text-white rounded-2xl p-3 shadow-2xl border border-white/10 space-y-2 slide-up">
-      <div class="flex items-center justify-between gap-2.5">
-        <button onclick="togglePlayPauseAudio()" id="mpPlayBtn" class="w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center shrink-0 active:scale-95">
-          <i data-lucide="pause" class="w-4 h-4"></i>
-        </button>
-        <div class="flex-1 min-w-0">
-          <div id="mpTitle" class="text-xs font-bold truncate"></div>
-          <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden mt-1.5">
-            <div id="mpProgress" class="h-full bg-accent rounded-full transition-all duration-300" style="width:0%"></div>
-          </div>
-        </div>
-        <button onclick="cycleAudioRate()" id="mpRateBtn" class="px-2 py-1 rounded-lg bg-white/15 text-[11px] font-bold shrink-0">1.0x</button>
+<!-- ... existing code ... -->
+        <button onclick="cycleAudioRate()" id="mpRateBtn" class="px-2 py-1 rounded-lg bg-white/15 text-[11px] font-bold shrink-0">0.95x</button>
         <button onclick="toggleTranscript()" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0" aria-label="Transcripción">
           <i data-lucide="file-text" class="w-4 h-4"></i>
         </button>
@@ -436,220 +112,140 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div id="mpTranscriptBox" class="hidden max-h-36 overflow-y-auto text-[12px] leading-relaxed text-white/85 pt-2 border-t border-white/10"></div>
+      <div id="mpTranscriptBox" class="hidden max-h-40 overflow-y-auto text-[12px] leading-relaxed text-white/80 pt-2 border-t border-white/10 space-y-1.5"></div>
     </div>
   </div>
-
-  <!-- ==================== FIXED 4-TAB BOTTOM NAVIGATION ==================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/88 dark:bg-[#1C1C1E]/88 ios-glass border-t border-black/[0.08] dark:border-white/[0.08] pb-safe-nav">
-    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
-      <button onclick="switchTab('ruta')" id="nav-ruta" class="flex flex-col items-center justify-center gap-1 text-accent font-semibold">
-        <i data-lucide="list-checks" class="w-5 h-5"></i>
-        <span class="text-[10px]">Ruta</span>
-      </button>
-      <button onclick="switchTab('mapa')" id="nav-mapa" class="flex flex-col items-center justify-center gap-1 text-[#8E8E93] font-medium">
-        <i data-lucide="map" class="w-5 h-5"></i>
-        <span class="text-[10px]">Mapa</span>
-      </button>
-      <button onclick="switchTab('audio')" id="nav-audio" class="flex flex-col items-center justify-center gap-1 text-[#8E8E93] font-medium">
-        <i data-lucide="headphones" class="w-5 h-5"></i>
-        <span class="text-[10px]">Audioguía</span>
-      </button>
-      <button onclick="switchTab('mas')" id="nav-mas" class="flex flex-col items-center justify-center gap-1 text-[#8E8E93] font-medium">
-        <i data-lucide="layout-grid" class="w-5 h-5"></i>
-        <span class="text-[10px]">Más</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ==================== MODALS & DETAIL SHEETS ==================== -->
-
-  <!-- Stop Detail Sheet (Progressive Disclosure) -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-[#1C1C1E] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[88vh] overflow-y-auto slide-up pb-safe-nav">
-      <div class="p-4 border-b border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between sticky top-0 bg-white dark:bg-[#1C1C1E] z-10">
-        <span id="detTimeBadge" class="text-xs font-bold text-accent"></span>
-        <button onclick="closeModal('detailModal')" class="w-9 h-9 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div id="detailBody" class="p-4 space-y-3.5"></div>
-    </div>
-  </div>
-
-  <!-- Add / Edit Stop Modal -->
-  <div id="stopFormModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-[#1C1C1E] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[88vh] overflow-y-auto slide-up pb-safe-nav">
-      <div class="p-4 border-b border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between">
-        <h3 id="stopFormTitle" class="text-[16px] font-bold">Añadir parada</h3>
-        <button onclick="closeModal('stopFormModal')" class="w-9 h-9 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <form onsubmit="saveStopForm(event)" class="p-4 space-y-3">
-        <input type="hidden" id="fId" />
-        <input type="text" id="fName" required maxlength="90" placeholder="Nombre del lugar *" class="w-full min-h-[44px] px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-sm" />
-        <div class="grid grid-cols-2 gap-2">
-          <select id="fDay" class="min-h-[44px] px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-xs font-semibold">
-            <option value="1">Dom 6 dic</option>
-            <option value="2">Lun 7 dic</option>
-            <option value="3">Mar 8 dic</option>
-          </select>
-          <input type="text" id="fTime" maxlength="25" placeholder="Hora (ej. 13:30–14:30)" class="min-h-[44px] px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-xs" />
-          <input type="number" step="any" id="fLat" required placeholder="Latitud" class="min-h-[44px] px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-xs" />
-          <input type="number" step="any" id="fLng" required placeholder="Longitud" class="min-h-[44px] px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-xs" />
-        </div>
-        <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-          <input type="checkbox" id="fLocked" class="w-4 h-4 rounded text-warn" /> Hora fija (no mover al reordenar por cercanía)
-        </label>
-        <textarea id="fNotes" rows="2" maxlength="280" placeholder="Notas o Plan B..." class="w-full p-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-xs"></textarea>
-        <div class="flex items-center justify-between pt-2">
-          <button type="button" id="btnDelStop" onclick="deleteEditingStop()" class="hidden min-h-[42px] px-3 text-danger text-xs font-bold">Eliminar</button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="closeModal('stopFormModal')" class="min-h-[42px] px-4 text-xs text-[#6E6E73]">Cancelar</button>
-            <button type="submit" class="min-h-[42px] px-5 rounded-xl bg-accent text-white text-xs font-bold">Guardar</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Fullscreen White QR Viewer -->
-  <div id="qrModal" class="hidden fixed inset-0 z-[70] bg-white text-black flex flex-col items-center justify-between p-6 pt-safe pb-safe-nav">
-    <div class="w-full max-w-md flex items-center justify-between">
-      <h3 id="qrTitle" class="text-base font-bold">Entrada QR</h3>
-      <button onclick="closeModal('qrModal')" class="w-10 h-10 rounded-full bg-neutral-200 flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
-    </div>
-    <img id="qrImg" src="" alt="QR" class="max-h-[65vh] max-w-full object-contain rounded-xl border border-neutral-200" />
-    <div id="qrCodeTxt" class="px-4 py-2 rounded-xl bg-neutral-100 font-mono text-sm font-bold"></div>
-  </div>
-
-  <!-- Photo Upload Modal (IndexedDB + EXIF Strip) -->
-  <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-[#1C1C1E] w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3 slide-up pb-safe-nav">
-      <div class="flex items-center justify-between">
-        <h3 class="text-[16px] font-bold">Subir foto</h3>
-        <button onclick="closeModal('photoModal')" class="w-9 h-9 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <form onsubmit="savePhoto(event)" class="space-y-3">
-        <select id="phStopSel" class="w-full min-h-[42px] px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-xs font-semibold"></select>
-        <label class="block border-2 border-dashed border-black/15 dark:border-white/20 rounded-2xl p-4 text-center cursor-pointer">
-          <input type="file" id="phFile" accept="image/*" onchange="handlePhotoPick(event)" class="hidden" />
-          <img id="phPrev" src="" alt="Preview" class="hidden w-full h-40 object-cover rounded-xl mb-2" />
-          <span class="inline-block px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold">Elegir foto</span>
-          <div class="text-[10px] text-[#6E6E73] mt-1">Recompresión sin EXIF · IndexedDB</div>
-        </label>
-        <input type="text" id="phCap" maxlength="100" placeholder="Pie de foto..." class="w-full min-h-[42px] px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-xs" />
-        <button type="submit" id="btnSavePh" disabled class="w-full min-h-[44px] rounded-xl bg-ok text-white text-xs font-bold disabled:opacity-40">Guardar foto</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Reset Confirm Modal -->
-  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#1C1C1E] w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
-      <h3 class="text-[16px] font-bold">¿Restaurar itinerario inicial?</h3>
-      <p class="text-xs text-[#6E6E73] dark:text-[#8E8E93]">Se restablecerán las paradas y gastos por defecto. Tus fotos y billetes QR en IndexedDB se mantienen.</p>
-      <div class="flex justify-end gap-2">
-        <button onclick="closeModal('resetModal')" class="min-h-[40px] px-4 text-xs text-[#6E6E73]">Cancelar</button>
-        <button onclick="confirmReset()" class="min-h-[40px] px-4 rounded-xl bg-danger text-white text-xs font-bold">Restaurar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[80] pointer-events-none opacity-0 transition-all duration-200 bg-[#1C1C1E] dark:bg-white text-white dark:text-[#1C1C1E] text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl"></div>
-
-  <!-- ==================== APPLICATION LOGIC ==================== -->
-  <script>
+<!-- ... existing code ... -->
     // =========================================================================
-    // 1. SECURITY, STORAGE & INDEXEDDB
+    // 2. FLAGSHIP iOS APP ICON (180x180 & 512x512 PNG) & MANIFEST
     // =========================================================================
-    function escapeHtml(v) {
-      if (v === null || v === undefined) return '';
-      return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    function drawFlagshipIcon(size) {
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      const s = size / 512;
+
+      // 1. Deep Mediterranean midnight blue -> indigo gradient
+      const bg = ctx.createLinearGradient(0, 0, size * 0.25, size);
+      bg.addColorStop(0, '#071426');
+      bg.addColorStop(0.55, '#12294D');
+      bg.addColorStop(1, '#1E3466');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, size, size);
+
+      // 2. Warm golden radial aura behind the 12-point star
+      const aura = ctx.createRadialGradient(256 * s, 146 * s, 8 * s, 256 * s, 146 * s, 195 * s);
+      aura.addColorStop(0, 'rgba(255, 214, 102, 0.55)');
+      aura.addColorStop(0.42, 'rgba(255, 179, 64, 0.18)');
+      aura.addColorStop(1, 'rgba(255, 179, 64, 0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, size, size);
+
+      // 3. Subtle top specular sheen (Apple glass depth)
+      const sheen = ctx.createLinearGradient(0, 0, 0, size * 0.42);
+      sheen.addColorStop(0, 'rgba(255, 255, 255, 0.13)');
+      sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(0, 0, size, size * 0.42);
+
+      // 4. Clean geometric Sagrada Família towers silhouette
+      const drawTower = (cx, topY, baseW, topW, fill) => {
+        ctx.beginPath();
+        ctx.moveTo((cx - baseW / 2) * s, 512 * s);
+        ctx.quadraticCurveTo((cx - baseW * 0.38) * s, (topY + 125) * s, (cx - topW / 2) * s, topY * s);
+        ctx.quadraticCurveTo(cx * s, (topY - 22) * s, (cx + topW / 2) * s, topY * s);
+        ctx.quadraticCurveTo((cx + baseW * 0.38) * s, (topY + 125) * s, (cx + baseW / 2) * s, 512 * s);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      };
+
+      const sideGrad = ctx.createLinearGradient(0, 220 * s, 0, 512 * s);
+      sideGrad.addColorStop(0, 'rgba(218, 232, 255, 0.32)');
+      sideGrad.addColorStop(1, 'rgba(10, 22, 46, 0.92)');
+      drawTower(138, 255, 86, 18, sideGrad);
+      drawTower(374, 255, 86, 18, sideGrad);
+
+      const midGrad = ctx.createLinearGradient(0, 200 * s, 0, 512 * s);
+      midGrad.addColorStop(0, 'rgba(235, 243, 255, 0.56)');
+      midGrad.addColorStop(1, 'rgba(13, 28, 56, 0.96)');
+      drawTower(194, 215, 96, 20, midGrad);
+      drawTower(318, 215, 96, 20, midGrad);
+
+      const centerGrad = ctx.createLinearGradient(0, 165 * s, 0, 512 * s);
+      centerGrad.addColorStop(0, '#FFFFFF');
+      centerGrad.addColorStop(0.35, '#DCE7F9');
+      centerGrad.addColorStop(1, '#1A3461');
+      drawTower(256, 184, 128, 26, centerGrad);
+
+      // Subtle vertical architectural light ribs on central tower
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 2.5 * s;
+      [-14, 0, 14].forEach(dx => {
+        ctx.beginPath();
+        ctx.moveTo((256 + dx * 0.45) * s, 212 * s);
+        ctx.lineTo((256 + dx * 1.45) * s, 490 * s);
+        ctx.stroke();
+      });
+
+      // 5. Luminous 12-pointed golden star (Estrella de la Mare de Déu)
+      const cx = 256 * s, cy = 136 * s, points = 12, outerR = 54 * s, innerR = 20 * s;
+      ctx.save();
+      ctx.shadowColor = 'rgba(255, 210, 90, 0.9)';
+      ctx.shadowBlur = 22 * s;
+      ctx.beginPath();
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = (i * Math.PI) / points - Math.PI / 2;
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      const starGrad = ctx.createRadialGradient(cx, cy, 2 * s, cx, cy, outerR);
+      starGrad.addColorStop(0, '#FFFDF0');
+      starGrad.addColorStop(0.55, '#FFD666');
+      starGrad.addColorStop(1, '#F59E0B');
+      ctx.fillStyle = starGrad;
+      ctx.fill();
+      ctx.restore();
+
+      return c.toDataURL('image/png');
     }
 
-    const SafeLS = {
-      get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-      set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
-    };
-
-    function validateSchema(o) {
-      return o && typeof o === 'object' && Array.isArray(o.stops) && o.stops.length > 0 &&
-        o.stops.every(s => s && typeof s.id === 'string' && typeof s.name === 'string' && Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lng)));
-    }
-
-    const IDB_NAME = 'bcn_guia_inteligente_v3';
-    let idb = null;
-    function openDB() {
-      return new Promise((res, rej) => {
-        if (idb) return res(idb);
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const d = e.target.result;
-          if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos', { keyPath: 'id' });
-          if (!d.objectStoreNames.contains('tickets')) d.createObjectStore('tickets', { keyPath: 'id' });
-        };
-        req.onsuccess = (e) => { idb = e.target.result; res(idb); };
-        req.onerror = () => rej(req.error);
-      });
-    }
-    async function idbPut(store, obj) {
-      const d = await openDB();
-      return new Promise((res, rej) => {
-        const tx = d.transaction(store, 'readwrite');
-        tx.objectStore(store).put(obj);
-        tx.oncomplete = () => res(true);
-        tx.onerror = () => rej(tx.error);
-      });
-    }
-    async function idbGetAll(store) {
-      const d = await openDB();
-      return new Promise((res, rej) => {
-        const tx = d.transaction(store, 'readonly');
-        const req = tx.objectStore(store).getAll();
-        req.onsuccess = () => res(req.result || []);
-        req.onerror = () => rej(req.error);
-      });
-    }
-    async function idbDelete(store, id) {
-      const d = await openDB();
-      return new Promise((res, rej) => {
-        const tx = d.transaction(store, 'readwrite');
-        tx.objectStore(store).delete(id);
-        tx.oncomplete = () => res(true);
-        tx.onerror = () => rej(tx.error);
-      });
-    }
-
-    // =========================================================================
-    // 2. PWA iOS ICON (180x180 PNG) & MANIFEST
-    // =========================================================================
     function initPwa() {
       try {
-        const c = document.createElement('canvas');
-        c.width = 180; c.height = 180;
-        const ctx = c.getContext('2d');
-        const g = ctx.createLinearGradient(0, 0, 180, 180);
-        g.addColorStop(0, '#0B1F3A'); g.addColorStop(1, '#1D4E89');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 180, 180);
-        ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.arc(90, 90, 68, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#FFFFFF'; ctx.font = '700 44px -apple-system, sans-serif';
-        ctx.textAlign = 'center'; ctx.fillText('BCN', 90, 96);
-        ctx.fillStyle = '#FF9F0A'; ctx.font = '600 18px -apple-system, sans-serif';
-        ctx.fillText('GUÍA 26', 90, 128);
-        const png = c.toDataURL('image/png');
-        document.getElementById('appleTouchIcon').href = png;
-        document.getElementById('faviconLink').href = png;
-        const mf = { name: 'BCN & Montserrat Guía', short_name: 'BCN Guía', start_url: '.', display: 'standalone', background_color: '#F5F5F7', theme_color: '#0B1F3A', icons: [{ src: png, sizes: '180x180', type: 'image/png' }] };
+        const png180 = drawFlagshipIcon(180);
+        const png512 = drawFlagshipIcon(512);
+        document.getElementById('appleTouchIcon').href = png180;
+        document.getElementById('faviconLink').href = png180;
+        const hIcon = document.getElementById('headerAppIcon');
+        if (hIcon) hIcon.src = png180;
+        const pIcon = document.getElementById('previewAppIcon');
+        if (pIcon) pIcon.src = png512;
+
+        const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+        const pwaBadge = document.getElementById('pwaStatusBadge');
+        if (pwaBadge) pwaBadge.textContent = isStandalone ? '✓ Instalada como App iOS' : 'Abierta en navegador · Instálala en Safari';
+
+        const mf = {
+          name: 'BCN & Montserrat · Guía Inteligente',
+          short_name: 'BCN Guía',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#071426',
+          theme_color: '#071426',
+          icons: [
+            { src: png180, sizes: '180x180', type: 'image/png' },
+            { src: png512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
         document.getElementById('pwaManifest').href = URL.createObjectURL(new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' }));
       } catch {}
     }
 
     // =========================================================================
-    // 3. DATA: BASE, TRANSIT, AUDIOGUIDES (10 RICH SCRIPTS), EXTRAS & ITINERARY
+    // 3. DATA: BASE, TRANSIT, AUDIOGUIDES (100% FREE MONDAY + TUESDAY), EXTRAS
     // =========================================================================
     const BASE_HOME = { name: 'Alojamiento · Sant Adrià', lat: 41.42685, lng: 2.22353, address: 'C/ de la Mare de Déu del Carme, 25' };
     const TRANSIT_HUBS = [
@@ -660,102 +256,102 @@
 
     const DAY_INFO = {
       1: { label: 'Domingo 6 dic · Completado', osrm: 'foot' },
-      2: { label: 'Lunes 7 dic · Gaudí y Luces', osrm: 'foot' },
+      2: { label: 'Lunes 7 dic · Ruta 100 % Gratis', osrm: 'foot' },
       3: { label: 'Martes 8 dic · Montserrat y Madrid', osrm: 'driving' }
     };
 
     const AUDIO_GUIDES = [
       {
-        id: 'au-sf', stopId: 'd2-1', day: 2, title: 'Basílica de la Sagrada Família', duration: '1 min 30 s', lat: 41.40363, lng: 2.17436,
-        script: 'Estás ante la obra cumbre de Antoni Gaudí, iniciada en 1882 y todavía en construcción. Fíjate en el contraste brutal entre sus dos fachadas: la del Nacimiento, que da al parque con el lago, fue dirigida por el propio Gaudí y rebosa naturaleza, alegría y detalles escultóricos; la fachada opuesta, la de la Pasión, es de líneas rectas, duras y dramáticas, diseñada por Josep Maria Subirachs para reflejar el dolor. Cuando se termine, el templo tendrá dieciocho torres: doce por los apóstoles, cuatro por los evangelistas, una por la Virgen y la central de Jesucristo de ciento setenta y dos metros, diseñada para ser medio metro más baja que la montaña de Montjuïc porque Gaudí creía que la obra humana nunca debía superar a la de Dios. Si hoy la ves solo por fuera, rodea las cuatro calles y haz la foto clásica desde el estanque de la Plaça de Gaudí.'
+        id: 'au-sf', stopId: 'd2-1', day: 2, title: 'Sagrada Família (Fachadas y Estanque)', duration: '1 min 25 s', lat: 41.4036, lng: 2.1744,
+        script: 'Estás ante la obra cumbre de Antoni Gaudí, iniciada en 1882 y todavía en construcción. Aunque hoy la recorras por fuera, rodear sus cuatro calles es un espectáculo gratuito impresionante. Empieza en la Fachada del Nacimiento, frente al estanque de la Plaça de Gaudí, donde lograrás la foto clásica con el reflejo en el agua. Esa fachada la dirigió el propio Gaudí y rebosa vida, vegetación y detalles escultóricos. Al dar la vuelta llegarás a la Fachada de la Pasión, obra de Josep Maria Subirachs, de líneas rectas y dramáticas que representan el dolor. Si miras hacia arriba verás la Torre de la Mare de Déu coronada por su estrella luminosa de doce puntas, y la torre central de Jesucristo diseñada para ser medio metro más baja que Montjuïc.'
       },
       {
-        id: 'au-fira', stopId: 'd2-2', day: 2, title: 'Fira de Nadal de la Sagrada Família', duration: '1 min', lat: 41.40415, lng: 2.17385,
-        script: 'La Fira de Nadal de la Sagrada Família nació en 1962 cuando varios artesanos de la Fira de Santa Llúcia se quedaron sin espacio junto a la Catedral y se trasladaron a los pies del templo de Gaudí. Aquí encontrarás dos tradiciones catalanas únicas: el Caga Tió, un tronco sonriente con barretina al que los niños alimentan en diciembre y golpean en Nochebuena cantando para que haga regalos, y los caganers, las famosas figuritas del belén que simbolizan fertilidad, suerte y humildad para el año nuevo.'
+        id: 'au-fira', stopId: 'd2-2', day: 2, title: 'Fira de Nadal de la Sagrada Família', duration: '55 s', lat: 41.4031, lng: 2.1753,
+        script: 'La Fira de Nadal de la Sagrada Família nació en 1962 cuando varios artesanos de la Fira de Santa Llúcia se quedaron sin espacio junto a la Catedral y se trasladaron a los pies del templo de Gaudí. Aquí verás las dos tradiciones navideñas más queridas de Cataluña: el Caga Tió, el tronco sonriente con barretina al que los niños cuidan en diciembre para que haga regalos en Nochebuena, y los caganers, las figuritas del belén que simbolizan buena suerte y fertilidad.'
       },
       {
-        id: 'au-avgaudi', stopId: '', day: 2, title: 'Avinguda de Gaudí (POI de paso)', duration: '55 s', lat: 41.40760, lng: 2.17435,
-        script: 'Esta avenida peatonal en diagonal es una rareza urbanística: rompe deliberadamente la estricta cuadrícula octogonal del Plan Cerdà del Eixample para unir en línea recta visual las dos grandes joyas del modernismo catalán, la Sagrada Família y el Recinte Modernista de Sant Pau. Mientras la recorres, fíjate en sus farolas modernistas de hierro forjado diseñadas en 1909 por Pere Falqués, que originalmente estuvieron en el cruce de Paseo de Gracia con Diagonal.'
+        id: 'au-santpau', stopId: 'd2-3', day: 2, title: 'Avinguda de Gaudí y Recinte Modernista de Sant Pau', duration: '1 min 20 s', lat: 41.4117, lng: 2.1743,
+        script: 'Esta avenida peatonal en diagonal rompe deliberadamente la cuadrícula del Eixample para unir en línea recta visual la Sagrada Família con el Recinte Modernista de Sant Pau. Diseñado por Lluís Domènech i Montaner, este antiguo hospital es el conjunto modernista más grande de Europa y Patrimonio de la Humanidad. Con luz de día puedes admirar gratis sus pabellones de ladrillo rojo, cúpulas de cerámica y esculturas, concebidos como una ciudad-jardín porque se creía que la belleza y la luz natural ayudaban a curar a los enfermos. Bajo el recinto se esconde más de un kilómetro de túneles subterráneos.'
       },
       {
-        id: 'au-santpau', stopId: 'd2-6', day: 2, title: 'Recinte Modernista de Sant Pau', duration: '1 min 20 s', lat: 41.41171, lng: 2.17434,
-        script: 'Diseñado por Lluís Domènech i Montaner, el gran rival creativo de Gaudí, este recinto es el conjunto modernista más grande del mundo y Patrimonio de la Humanidad. Fue un hospital real hasta 2009 y se concibió como una ciudad-jardín curativa: en lugar de un bloque cerrado, se construyeron pabellones rodeados de jardines, luz natural y cerámica colorida porque se creía que la belleza ayudaba a sanar a los enfermos. Debajo de tus pies existe una red de más de un kilómetro de túneles subterráneos por donde circulaban camillas y suministros sin molestar la paz de los jardines. En Navidad acoge Els Llums de Sant Pau, un recorrido inmersivo de luces sobre sus fachadas históricas.'
+        id: 'au-bunkers', stopId: 'd2-4', day: 2, title: 'Búnkers del Carmel · Turó de la Rovira', duration: '1 min 10 s', lat: 41.4191, lng: 2.1617,
+        script: 'Desde la cima del Turó de la Rovira tienes la mejor panorámica gratuita de trescientos sesenta grados de Barcelona, desde el mar Mediterráneo hasta el Tibidabo. Las plataformas de hormigón no eran búnkeres subterráneos, sino baterías antiaéreas construidas en 1937 durante la Guerra Civil para defender la ciudad de los bombardeos. Después de la guerra el lugar se transformó en el barrio de barracas de Los Cañones hasta 1992. Recuerda que en invierno el acceso cierra a las cinco y media de la tarde.'
       },
       {
-        id: 'au-manzana', stopId: 'd2-3', day: 2, title: 'Manzana de la Discordia (Casa Batlló y Amatller)', duration: '1 min 25 s', lat: 41.39170, lng: 2.16492,
-        script: 'Te encuentras frente a la Manzana de la Discordia, llamada así porque a principios del siglo XX los tres grandes arquitectos del modernismo compitieron aquí puerta con puerta. A la derecha destaca la Casa Batlló de Gaudí: su tejado de escamas brillantes representa el lomo del dragón de la leyenda de Sant Jordi, la cruz superior es la espada clavada y los balcones recuerdan máscaras o calaveras. Justo pegada a su izquierda está la Casa Amatller, obra de Puig i Cadafalch con fachada escalonada de aire flamenco; perteneció a la familia chocolatera Amatller y hoy puedes entrar gratis a su vestíbulo y probar su chocolate caliente histórico.'
+        id: 'au-gracia', stopId: 'd2-5', day: 2, title: 'Vila de Gràcia (Plaça del Sol y Virreina)', duration: '1 min 5 s', lat: 41.4023, lng: 2.1569,
+        script: 'La Vila de Gràcia fue un pueblo totalmente independiente de Barcelona hasta 1897, y aún conserva su alma de barrio con calles estrechas, comercios locales y plazas llenas de vida como Plaça del Sol, Plaça de la Virreina y Plaça de la Vila con su famosa torre del reloj. Es el mejor lugar del día para comer bien, tomar un vermut en una bodega clásica y escapar de los precios turísticos del centro.'
       },
       {
-        id: 'au-pedrera', stopId: '', day: 2, title: 'La Pedrera · Casa Milà (POI de paso)', duration: '1 min 5 s', lat: 41.39538, lng: 2.16196,
-        script: 'Subiendo por Paseo de Gracia llegas a la Casa Milà, terminada por Gaudí en 1912. Cuando se inauguró, a los barceloneses les pareció tan extraña y pesada que la apodaron burlonamente La Pedrera, es decir, la cantera. Sin embargo, fue revolucionaria: no tiene muros de carga, sino una estructura de pilares y una fachada ondulante de piedra que imita el movimiento del mar y las montañas. Si miras hacia lo alto de la azotea, asoman sus célebres chimeneas con forma de guerreros con yelmo, que inspiraron décadas después el diseño de los soldados imperiales de Star Wars.'
+        id: 'au-vicens', stopId: 'd2-6', day: 2, title: 'Casa Vicens y Casa de les Punxes', duration: '1 min 15 s', lat: 41.4035, lng: 2.1507,
+        script: 'En el corazón de Gràcia se esconde la Casa Vicens, el primer gran proyecto residencial de Antoni Gaudí, levantado en 1883 como casa de veraneo. Su fachada de azulejos verdes y blancos con flores de clavelón y sus aires mudéjares muestran a un Gaudí joven rompiendo todas las reglas. Bajando hacia la Diagonal te encontrarás con la Casa de les Punxes de Josep Puig i Cadafalch, un edificio modernista con forma de castillo medieval de seis torres puntiagudas inspirado en las leyendas de Sant Jordi.'
       },
       {
-        id: 'au-gracia', stopId: 'd2-4', day: 2, title: 'Vila de Gràcia y Casa Vicens', duration: '1 min 15 s', lat: 41.40352, lng: 2.15068,
-        script: 'La Vila de Gràcia fue un municipio totalmente independiente de Barcelona hasta 1897, y aún hoy conserva su espíritu de pueblo con plazas pequeñas llenas de vida local, vermuterías clásicas y comercios independientes. En este barrio se esconde la Casa Vicens, el primer gran proyecto residencial de Antoni Gaudí, construido en 1883 como casa de veraneo. Su fachada de azulejos verdes y blancos con flores de clavelón y su influencia mudéjar y oriental muestran a un Gaudí joven rompiendo con todas las normas de su época.'
+        id: 'au-manzana', stopId: 'd2-7', day: 2, title: 'Palau Robert y Manzana de la Discordia', duration: '1 min 25 s', lat: 41.3917, lng: 2.1649,
+        script: 'Bajando por Passeig de Gràcia puedes entrar gratis a los jardines y exposiciones del Palau Robert, seguir hacia la fachada ondulada de La Pedrera de Gaudí y llegar al atardecer a la célebre Manzana de la Discordia. Aquí compitieron puerta con puerta los tres grandes arquitectos modernistas. Fíjate en la Casa Amatller de Puig i Cadafalch, cuyo vestíbulo de entrada es gratuito y alberga su chocolatería histórica, y justo al lado la Casa Batlló de Gaudí, cuyo tejado de escamas representa al dragón de Sant Jordi y que al anochecer se ilumina con un espectáculo navideño espectacular.'
       },
       {
-        id: 'au-parkguell', stopId: 'd2-5', day: 2, title: 'Park Güell', duration: '1 min 15 s', lat: 41.41449, lng: 2.15269,
-        script: 'Aunque hoy es uno de los parques más famosos del planeta, el Park Güell nació como un fracaso inmobiliario. El empresario Eusebi Güell encargó a Gaudí una ciudad-jardín privada de lujo para sesenta viviendas exclusivas inspirada en los barrios residenciales ingleses. Sin embargo, la zona estaba demasiado lejos del centro y solo se vendieron dos parcelas: una para el propio Güell y otra donde vivió Gaudí casi veinte años. En 1922 el Ayuntamiento compró el terreno y lo abrió como parque público, regalando a la ciudad el banco ondulante de trencadís y la icónica salamandra.'
+        id: 'au-luces', stopId: 'd2-8', day: 2, title: 'Luces de Navidad y Mirador Planta 9', duration: '55 s', lat: 41.3870, lng: 2.1700,
+        script: 'Al caer la noche, Rambla de Catalunya y Passeig de Gràcia se convierten en el gran paseo navideño de Barcelona con kilómetros de iluminación gratuita. Al llegar a Plaça Catalunya tienes un secreto local totalmente gratis: sube en ascensor hasta la novena planta de El Corte Inglés para disfrutar de una vista nocturna panorámica sobre toda la plaza iluminada antes de volver directo a Sant Adrià en Metro L2 o Rodalies R1.'
       },
       {
-        id: 'au-bunkers', stopId: '', day: 2, title: 'Búnkers del Carmel · Turó de la Rovira', duration: '1 min 10 s', lat: 41.41913, lng: 2.16176,
-        script: 'Desde la cima del Turó de la Rovira tienes la mejor panorámica de trescientos sesenta grados de Barcelona. Las plataformas de hormigón que ves aquí no eran búnkeres subterráneos, sino baterías antiaéreas construidas en 1937 durante la Guerra Civil española para defender la ciudad de los bombardeos. Tras la guerra, los restos militares se transformaron en el barrio de barracas de Los Cañones, donde vivieron cientos de familias hasta los Juegos Olímpicos de 1992. Recuerda que el recinto cierra su acceso a las cinco y media de la tarde en invierno.'
+        id: 'au-montserrat', stopId: 'd3-2', day: 3, title: 'Abadía de Montserrat y La Moreneta', duration: '1 min 20 s', lat: 41.5933, lng: 1.8376,
+        script: 'Montserrat significa montaña serrada, y sus agujas redondeadas son fruto de millones de años de erosión sobre un antiguo delta marino. El monasterio benedictino custodia a La Moreneta, una talla románica del siglo XII cuyo color oscuro nació con el paso del tiempo y el humo de las velas. Recuerda entrar pronto porque el acceso al trono cierra de diez y media a doce del mediodía.'
       },
       {
-        id: 'au-montserrat', stopId: 'd3-2', day: 3, title: 'Abadía de Montserrat y La Moreneta', duration: '1 min 25 s', lat: 41.59334, lng: 1.83762,
-        script: 'Montserrat significa montaña serrada, y su silueta de agujas redondeadas es fruto de millones de años de erosión sobre antiguos sedimentos de un delta marino que emergió al levantarse la cordillera. El monasterio benedictino custodia a La Moreneta, una talla románica de madera de álamo del siglo XII. Su característico color oscuro no fue original, sino resultado del paso del tiempo y del humo de miles de velas y lámparas de aceite. Si llegas antes de las diez y media de la mañana podrás subir al camarín antes del cierre de mediodía y, al mediodía en días lectivos, escuchar a la Escolanía, uno de los coros de niños cantores más antiguos de Europa.'
+        id: 'au-santmiquel', stopId: 'd3-3', day: 3, title: 'Mirador de la Creu de Sant Miquel', duration: '50 s', lat: 41.5889, lng: 1.8384,
+        script: 'A solo veinte minutos a pie por un camino pavimentado muy fácil desde el monasterio, la Creu de Sant Miquel ofrece la mejor postal gratuita de toda Montserrat. Desde este balcón suspendido sobre el valle verás el conjunto entero de la abadía incrustado en la pared de roca, con las montañas del Pirineo al fondo en días claros.'
       }
     ];
 
     const EXTRAS_PLACES = [
-      { id: 'ext-bunkers', name: 'Búnkers del Carmel (Turó de la Rovira)', lat: 41.41913, lng: 2.16176, time: '16:15 – 17:15', badge: 'Gratis · Cierra 17:30', notes: 'Vistas 360° de Barcelona. Plan B ideal si no entráis al Park Güell.' },
-      { id: 'ext-vicens', name: 'Casa Vicens Gaudí (Gràcia)', lat: 41.40352, lng: 2.15068, time: '15:00 – 16:00', badge: 'Plan B Gaudí', notes: 'Primera casa de Gaudí, suele tener mucha más disponibilidad que Park Güell.' },
-      { id: 'ext-amatller', name: 'Casa Amatller (Chocolatería)', lat: 41.39158, lng: 2.16485, time: '12:15 – 12:45', badge: 'Vestíbulo gratis', notes: 'Pegada a Casa Batlló; chocolate a la taza en su patio interior.' }
+      { id: 'ext-laberint', name: "Parc del Laberint d'Horta", lat: 41.4391, lng: 2.1462, time: 'Flexible', badge: 'Jardín histórico', notes: 'El jardín más antiguo de Barcelona con su famoso laberinto de cipreses.' },
+      { id: 'ext-santacreu', name: 'Antic Hospital de la Santa Creu (Raval)', lat: 41.3812, lng: 2.1701, time: 'Flexible', badge: '100 % Gratis', notes: 'Patio gótico precioso y muy tranquilo con naranjos a 3 min de Las Ramblas.' },
+      { id: 'ext-boqueria', name: 'Mercat de la Boqueria', lat: 41.3817, lng: 2.1716, time: 'Flexible', badge: 'Gratis · Mercado', notes: 'Paseo rápido por los puestos de fruta, dulces y tapas del mercado más icónico.' }
     ];
 
     const EXTRAS_FOOD = [
-      { id: 'fd-artur', name: "El Tastet de l'Artur", lat: 41.40505, lng: 2.17655, time: '13:30 – 14:45', badge: 'Cocina catalana · Lun', notes: 'Muy cerca de Sagrada Família, cocina catalana tradicional de calidad.' },
-      { id: 'fd-quimet', name: 'Bar Bodega Quimet (Gràcia)', lat: 41.40042, lng: 2.15637, time: '13:30 – 15:00', badge: 'Tapas y vermut · <16:00', notes: 'Bodega mítica en Vila de Gràcia; ideal antes de subir al Park Güell.' },
-      { id: 'fd-madre', name: 'Madre Taberna Moderna', lat: 41.40575, lng: 2.17460, time: '13:30 – 14:45', badge: 'Tapas modernas · Lun', notes: 'Junto a Sagrada Família, buenas raciones y ambiente actual.' },
-      { id: 'fd-sagradas', name: 'Sagradas Tapas', lat: 41.40792, lng: 2.17412, time: '13:30 – 14:45', badge: 'Tapas · Av. Gaudí', notes: 'En plena Avinguda de Gaudí, perfecto de camino hacia Sant Pau.' },
-      { id: 'fd-nena', name: 'Granja Chocolatería La Nena (Gràcia)', lat: 41.40175, lng: 2.15942, time: '17:00 – 17:45', badge: 'Merienda · Chocolate', notes: 'Chocolate caliente con melindros o churros en el corazón de Gràcia.' }
+      { id: 'fd-artur', name: "El Tastet de l'Artur", lat: 41.40505, lng: 2.17655, time: '14:00 – 15:15', badge: 'Cocina catalana · Lun', notes: 'Muy cerca de Sagrada Família, cocina catalana tradicional de calidad.' },
+      { id: 'fd-quimet', name: 'Bar Bodega Quimet (Gràcia)', lat: 41.40042, lng: 2.15637, time: '14:20 – 15:30', badge: 'Tapas y vermut · Gràcia', notes: 'Bodega mítica en Vila de Gràcia; ideal tras bajar de los Búnkers del Carmel.' },
+      { id: 'fd-madre', name: 'Madre Taberna Moderna', lat: 41.40575, lng: 2.17460, time: '14:00 – 15:15', badge: 'Tapas modernas · Lun', notes: 'Junto a Sagrada Família, buenas raciones y ambiente actual.' },
+      { id: 'fd-sagradas', name: 'Sagradas Tapas', lat: 41.40792, lng: 2.17412, time: '13:30 – 14:45', badge: 'Tapas · Av. Gaudí', notes: 'En plena Avinguda de Gaudí, ideal de camino hacia Sant Pau.' },
+      { id: 'fd-nena', name: 'Granja Chocolatería La Nena (Gràcia)', lat: 41.40175, lng: 2.15942, time: '16:00 – 16:35', badge: 'Merienda · Chocolate', notes: 'Chocolate caliente con melindros o churros en el corazón de Gràcia.' }
     ];
 
     const TICKET_SLOTS = [
-      { id: 'tk-sf', name: 'Sagrada Família', sub: 'Lun 7 · 09:30' },
-      { id: 'tk-pg', name: 'Park Güell', sub: 'Lun 7 · 15:00' },
-      { id: 'tk-sp', name: 'Els Llums de Sant Pau', sub: 'Lun 7 · 18:00' },
-      { id: 'tk-mon', name: 'Montserrat / La Moreneta', sub: 'Mar 8 · 09:00' },
-      { id: 'tk-tmob', name: 'T-mobilitat (T-familiar)', sub: 'Zona 1' }
+      { id: 'tk-tmob', name: 'T-mobilitat (T-familiar 1 zona)', sub: 'Transporte integrado' },
+      { id: 'tk-mon', name: 'Montserrat / Parking o Trono', sub: 'Mar 8 · 09:00' },
+      { id: 'tk-extra', name: 'Entrada extra / Reserva', sub: 'Opcional' }
     ];
 
     function getDefaultState() {
       return {
-        settings: { theme: 'auto', gpsMode: 'eco', radarEnabled: true },
+        settings: { theme: 'auto', gpsMode: 'eco', radarEnabled: true, voiceUri: '', chimeEnabled: true },
         listenedAudios: [],
         stops: [
-          // DOMINGO 6 (Completado)
+          // DOMINGO 6 (Completado por defecto, editable)
           { id: 'd1-1', day: 1, time: '09:40', name: 'MNAC Montjuïc, Arco de Triunfo y Ciutadella', lat: 41.39105, lng: 2.18064, badge: 'Completado', locked: false, visited: true, notes: 'Recorrido de mañana completado.' },
           { id: 'd1-2', day: 1, time: '13:00', name: 'Santa María del Mar, El Born y Fira Santa Llúcia', lat: 41.38389, lng: 2.18207, badge: 'Completado', locked: false, visited: true, notes: 'Visita y paseo por el casco antiguo.' },
           { id: 'd1-3', day: 1, time: '16:30', name: 'Belén Catedral, Postals de Nadal y Nadal al Port', lat: 41.38399, lng: 2.17622, badge: 'Completado', locked: false, visited: true, notes: 'Tarde navideña y vuelta en H14.' },
 
-          // LUNES 7 (Activo por defecto · Sin entradas previas + Plan B)
-          { id: 'd2-1', day: 2, time: '09:30 – 11:00', name: 'Basílica de la Sagrada Família', lat: 41.40363, lng: 2.17436, badge: 'Plan B exterior', locked: false, visited: false, notes: 'Si no quedan entradas online: vuelta exterior completa (Nacimiento y Pasión) + foto con reflejo en el lago de Plaça de Gaudí. Llegada directa en Metro L2 desde Artigues | Sant Adrià.' },
-          { id: 'd2-2', day: 2, time: '11:00 – 11:30', name: 'Fira de Nadal Sagrada Família', lat: 41.40415, lng: 2.17385, badge: 'Gratis', locked: false, visited: false, notes: 'Mercadillo tradicional frente a la basílica con puestos de belén, Caga Tió y artesanía.' },
-          { id: 'd2-3', day: 2, time: '11:45 – 13:15', name: 'Paseo de Gracia (Batlló, Amatller y Pedrera)', lat: 41.39170, lng: 2.16492, badge: 'Exterior gratis', locked: false, visited: false, notes: 'Manzana de la Discordia (Casa Batlló y Casa Amatller con vestíbulo gratis) y subida hasta La Pedrera.' },
-          { id: 'd2-4', day: 2, time: '13:15 – 14:45', name: 'Comida en Eixample / Vila de Gràcia', lat: 41.40050, lng: 2.16100, badge: 'Flexible', locked: false, visited: false, notes: 'Puedes añadir un restaurante concreto en 1 toque desde Más → Comida y Extras.' },
-          { id: 'd2-5', day: 2, time: '15:00 – 16:45', name: 'Park Güell', lat: 41.41449, lng: 2.15269, badge: 'Cierra 17:30 · Plan B', locked: false, visited: false, notes: 'Último acceso 17:30. Plan B si no hay entradas: Casa Vicens + Vila de Gràcia o Búnkers del Carmel (gratis, cierra 17:30).' },
-          { id: 'd2-6', day: 2, time: '18:00 – 20:00', name: 'Els Llums de Sant Pau', lat: 41.41171, lng: 2.17434, badge: 'Taquilla/Online 17,90 €', locked: true, visited: false, notes: 'Sesiones de 17:30 a 21:00 (venta online y en taquilla por la tarde). Vuelta directa a Sant Adrià en Metro L2 desde Sagrada Família / Encants.' },
+          // LUNES 7 (ACTIVO POR DEFECTO · Ruta 100 % Gratis sin entradas, en bajada sin zig-zags)
+          { id: 'd2-1', day: 2, time: '10:45 – 11:30', name: 'Sagrada Família (Exterior + Estanque Plaça de Gaudí)', lat: 41.4036, lng: 2.1744, badge: '100 % Gratis', locked: false, visited: false, notes: 'Llegada directa en Metro L2 desde Artigues | Sant Adrià. Ver Fachada del Nacimiento, Fachada de la Pasión y el reflejo icónico en el estanque.' },
+          { id: 'd2-2', day: 2, time: '11:30 – 12:00', name: 'Fira de Nadal de la Sagrada Família', lat: 41.4031, lng: 2.1753, badge: 'Gratis', locked: false, visited: false, notes: 'Mercadillo tradicional navideño junto al templo con figuras de belén, Caga Tió y artesanía.' },
+          { id: 'd2-3', day: 2, time: '12:05 – 12:35', name: 'Avinguda de Gaudí y Fachada Recinte Sant Pau', lat: 41.4117, lng: 2.1743, badge: 'Gratis · Día', locked: false, visited: false, notes: 'Paseo peatonal de 10 min desde Sagrada Família para admirar gratis con luz de día el mayor conjunto modernista de Europa (ahorra un viaje entero de noche).' },
+          { id: 'd2-4', day: 2, time: '13:00 – 13:55', name: 'Búnkers del Carmel (Turó de la Rovira)', lat: 41.4191, lng: 2.1617, badge: 'Gratis · 360°', locked: false, visited: false, notes: 'Mejor alternativa gratuita al Park Güell: vistas 360° de toda Barcelona y el mar. Subida en bus V19 o 119 desde Sant Pau. Cierra a las 17:30 en invierno.' },
+          { id: 'd2-5', day: 2, time: '14:20 – 15:45', name: 'Vila de Gràcia y Comida (Plaça del Sol / Virreina)', lat: 41.4023, lng: 2.1569, badge: 'Comida local', locked: false, visited: false, notes: 'Bajada directa desde Carmel al barrio con ambiente de pueblo. Puedes añadir Bodega Quimet o La Nena desde Más → Comida y Extras.' },
+          { id: 'd2-6', day: 2, time: '15:50 – 16:25', name: 'Casa Vicens y Casa de les Punxes (Exteriores)', lat: 41.4035, lng: 2.1507, badge: 'Gratis · Gaudí', locked: false, visited: false, notes: 'Primera obra de Gaudí (fachada de azulejos verdes y blancos) y el castillo modernista de Puig i Cadafalch bajando hacia el Eixample.' },
+          { id: 'd2-7', day: 2, time: '16:35 – 18:15', name: 'Palau Robert + Passeig de Gràcia (Pedrera, Amatller y Batlló)', lat: 41.3917, lng: 2.1649, badge: 'Luces ~17:30', locked: false, visited: false, notes: 'Jardines y exposiciones gratis del Palau Robert, bajada por La Pedrera, vestíbulo gratuito de Casa Amatller y luces navideñas en Casa Batlló al anochecer.' },
+          { id: 'd2-8', day: 2, time: '18:15 – 19:45', name: 'Luces Navidad: Rambla Catalunya, Pl. Catalunya y Mirador Planta 9', lat: 41.3870, lng: 2.1700, badge: 'Mirador gratis', locked: false, visited: false, notes: 'Paseo iluminado, vista panorámica nocturna gratis desde la 9.ª planta de El Corte Inglés y vuelta directa en Metro L2 (Passeig de Gràcia) o Rodalies R1 (Pl. Catalunya).' },
 
-          // MARTES 8 (En coche)
+          // MARTES 8 (En coche por C-58 y A-2)
           { id: 'd3-1', day: 3, time: '08:00', name: 'Salida en coche desde Sant Adrià por C-58', lat: 41.42685, lng: 2.22353, badge: 'Coche ~53 min', locked: true, visited: false, notes: 'Salida directa hacia C-58 evitando tráfico del centro.' },
-          { id: 'd3-2', day: 3, time: '09:00 – 12:15', name: 'Abadía de Montserrat y La Moreneta', lat: 41.59334, lng: 1.83762, badge: 'Trono cierra 10:30', locked: true, visited: false, notes: 'Parking oficial 7 €. CRÍTICO: el trono de La Moreneta cierra de 10:30 a 12:00; entrar nada más llegar.' },
-          { id: 'd3-3', day: 3, time: '12:30 – 20:00', name: 'Comida rápida y vuelta a Madrid por A-2', lat: 41.59200, lng: 1.83850, badge: 'Carretera ~6,5 h', locked: false, visited: false, notes: 'Salida directa a la A-2 rumbo a Madrid.' }
+          { id: 'd3-2', day: 3, time: '09:00 – 11:30', name: 'Abadía de Montserrat y La Moreneta', lat: 41.59334, lng: 1.83762, badge: 'Trono 08:00–10:30', locked: true, visited: false, notes: 'Parking oficial 7 €. CRÍTICO: el trono de La Moreneta abre 08:00–10:30 y 12:00–18:25; entrar nada más llegar.' },
+          { id: 'd3-3', day: 3, time: '11:30 – 12:15', name: 'Mirador de Sant Miquel (Montserrat)', lat: 41.5889, lng: 1.8384, badge: 'Gratis · 20 min', locked: false, visited: false, notes: 'Paseo pavimentado muy fácil de 20 min con la mejor panorámica de todo el monasterio.' },
+          { id: 'd3-4', day: 3, time: '12:30 – 20:00', name: 'Comida rápida y vuelta a Madrid por A-2', lat: 41.59200, lng: 1.83850, badge: 'Carretera ~6,5 h', locked: false, visited: false, notes: 'Salida directa a la A-2 rumbo a Madrid.' }
         ],
         expenses: [
           { id: 'ex-1', title: 'T-familiar 1 zona (recarga 1)', amount: 11.5, real: true },
-          { id: 'ex-2', title: 'Els Llums de Sant Pau (2 pers. est.)', amount: 35.8, real: false },
-          { id: 'ex-3', title: 'Parking Montserrat (est.)', amount: 7, real: false }
+          { id: 'ex-2', title: 'Parking Montserrat (est.)', amount: 7, real: false }
         ]
       };
     }
@@ -763,426 +359,190 @@
     // =========================================================================
     // 4. STATE & DYNAMIC TRANSIT / GEO ENGINE
     // =========================================================================
-    const LS_KEY = 'bcn_guia_state_v3';
+    const LS_KEY = 'bcn_guia_state_v4';
     const OSRM_CACHE_KEY = 'bcn_osrm_v3';
-    let state = (() => {
-      try {
-        const raw = SafeLS.get(LS_KEY);
-        if (raw) { const p = JSON.parse(raw); if (validateSchema(p)) return p; }
-      } catch {}
-      return getDefaultState();
-    })();
-
-    let activeDay = 2; // Lunes 7 activo por defecto
-    let activeTab = 'ruta';
-    let activeMoreSub = 'extras';
-    let selectedMapStopId = null;
-    let mediaPhotos = [];
-    let mediaTickets = {};
-    let tempPhotoUrl = null;
-
-    // Map & GPS
-    let map = null, mapLayers = {}, activeLayer = 'street', showTransit = true;
-    let transitGroup = null, routeGroup = null, markersGroup = null;
-    let userMarker = null, userCircle = null;
-    let userLoc = null; // { lat, lng, accuracy, simulated }
-    let lastGpsDrawLoc = null;
-    let gpsTimer = null, gpsWatchId = null;
-    let simMode = false;
-    let dismissedRadarId = null;
-    let osrmMem = {};
-
-    // Audio Web Speech API
+<!-- ... existing code ... -->
+    // Audio Web Speech API (Natural iOS Sentence Chunking)
     let currentAudioId = null;
     let isAudioPlaying = false;
     let isAudioPaused = false;
-    let audioRate = 1.0;
-    let speechUtterance = null;
-    let audioProgTimer = null;
-    let audioStartTs = 0;
-
-    function persist() { SafeLS.set(LS_KEY, JSON.stringify(state)); }
-
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function fmtDist(km) { return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1).replace('.', ',')} km`; }
-
-    // Dynamic Barcelona transit advisor based on actual coordinates (recalculates on reorder!)
-    function suggestTransit(fromLat, fromLng, toLat, toLng, day) {
-      const km = haversineKm(fromLat, fromLng, toLat, toLng);
-      if (day === 3) return `${fmtDist(km)} · ~${Math.max(3, Math.round((km / 65) * 60))} min coche`;
-      const walkMin = Math.max(1, Math.round((km / 4.5) * 60));
-      if (km <= 1.1) return `${fmtDist(km)} · ${walkMin} min a pie`;
-
-      // Zone-aware BCN line matching
-      const nearSantAdria = (lat, lng) => haversineKm(lat, lng, BASE_HOME.lat, BASE_HOME.lng) < 1.5;
-      const nearSF = (lat, lng) => haversineKm(lat, lng, 41.4036, 2.1743) < 0.7;
-      const nearPG = (lat, lng) => haversineKm(lat, lng, 41.3925, 2.1640) < 0.7;
-      const nearPGuel = (lat, lng) => haversineKm(lat, lng, 41.4145, 2.1527) < 0.8;
-      const nearSantPau = (lat, lng) => haversineKm(lat, lng, 41.4117, 2.1743) < 0.7;
-      const nearBunkers = (lat, lng) => haversineKm(lat, lng, 41.4191, 2.1617) < 0.7;
-
-      let line = 'Metro / Bus TMB';
-      if (nearSantAdria(fromLat, fromLng) || nearSantAdria(toLat, toLng)) line = 'Metro L2 (Artigues) o R1';
-      else if ((nearSF(fromLat, fromLng) && nearPG(toLat, toLng)) || (nearPG(fromLat, fromLng) && nearSF(toLat, toLng))) line = 'Metro L2 (directo)';
-      else if (nearPGuel(toLat, toLng) || nearPGuel(fromLat, fromLng)) line = (nearSantPau(fromLat, fromLng) || nearSantPau(toLat, toLng)) ? 'Bus V19 / 25 min a pie' : 'Metro L3 o Bus 24 / V19';
-      else if (nearBunkers(toLat, toLng) || nearBunkers(fromLat, fromLng)) line = 'Bus V19 / 24 + 10 min subida';
-      else if (nearSF(toLat, toLng) || nearSantPau(toLat, toLng)) line = 'Metro L2 / L5 o Bus H8';
-
-      return `${fmtDist(km)} · ${walkMin} min a pie · ${line}`;
-    }
-
-    function appleMapsUrl(lat, lng, day) { return `https://maps.apple.com/?daddr=${lat},${lng}&dirflg=${day === 3 ? 'd' : 'w'}`; }
-    function googleMapsUrl(lat, lng, day) { return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=${day === 3 ? 'driving' : 'transit'}`; }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('opacity-0');
-      clearTimeout(window._tTimer);
-      window._tTimer = setTimeout(() => t.classList.add('opacity-0'), 2400);
-    }
-
+    let audioRate = 0.95;
+    let audioChunks = [];
+    let audioChunkIndex = 0;
+    let audioPauseTimer = null;
+    let audioSessionToken = 0;
+    let rankedVoices = [];
+<!-- ... existing code ... -->
     // =========================================================================
-    // 5. LEAFLET MAP (ESRI STREET / TOPO / SATELLITE + FALLBACK) & OSRM ROUTING
+    // 7. NATURAL iOS WEB SPEECH AUDIOGUIDE + CHUNKING + MEDIA SESSION + RADAR
     // =========================================================================
-    function initMap() {
-      map = L.map('map', { zoomControl: false }).setView([41.403, 2.170], 13);
+    const NOVELTY_VOICES = ['eddy', 'flo', 'grandma', 'grandpa', 'reed', 'rocko', 'sandy', 'shelley', 'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'good news', 'jester', 'organ', 'superstar', 'trinoids', 'whisper', 'wobble', 'zarvox'];
 
-      const street = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', maxZoom: 19 });
-      const osmFallback = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OSM', maxZoom: 19 });
-      const topo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri Topo', maxZoom: 19 });
-      const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri Sat', maxZoom: 19 });
+    function scoreSpanishVoice(v) {
+      const name = (v.name || '').toLowerCase();
+      const lang = (v.lang || '').toLowerCase();
+      if (!lang.startsWith('es')) return -1000;
+      if (NOVELTY_VOICES.some(bad => name.includes(bad))) return -500;
 
-      let fellBack = false;
-      street.on('tileerror', () => {
-        if (!fellBack && activeLayer === 'street') {
-          fellBack = true;
-          map.removeLayer(street);
-          osmFallback.addTo(map);
-          mapLayers.street = osmFallback;
-        }
-      });
-
-      mapLayers = { street, topo, sat };
-      street.addTo(map);
-
-      transitGroup = L.layerGroup().addTo(map);
-      routeGroup = L.layerGroup().addTo(map);
-      markersGroup = L.layerGroup().addTo(map);
-
-      // Accommodation + 3 Transit Hubs
-      L.marker([BASE_HOME.lat, BASE_HOME.lng], {
-        icon: L.divIcon({ className: '', html: `<div class="pin pin-home">🏠</div>`, iconSize: [32, 32], iconAnchor: [16, 16] })
-      }).bindPopup(`<b>${escapeHtml(BASE_HOME.name)}</b><br><span style="font-size:11px">${escapeHtml(BASE_HOME.address)}</span>`).addTo(transitGroup);
-
-      TRANSIT_HUBS.forEach(h => {
-        L.marker([h.lat, h.lng], {
-          icon: L.divIcon({ className: '', html: `<div class="pin pin-transit">${escapeHtml(h.code)}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] })
-        }).bindPopup(`<b>${escapeHtml(h.name)}</b><br><span style="font-size:11px">${escapeHtml(h.desc)}</span>`).addTo(transitGroup);
-      });
-
-      map.on('click', (e) => {
-        if (!simMode) return;
-        userLoc = { lat: e.latlng.lat, lng: e.latlng.lng, accuracy: 18, simulated: true };
-        toggleSimMode(false);
-        onLocationUpdated(true);
-        showToast('GPS simulado actualizado');
-      });
+      let score = lang === 'es-es' ? 40 : 15;
+      if (name.includes('premium') || name.includes('neural') || name.includes('natural')) score += 60;
+      if (name.includes('enhanced') || name.includes('mejorad') || name.includes('siri')) score += 50;
+      if (name.includes('mónica') || name.includes('monica') || name.includes('jorge') || name.includes('marisol')) score += 35;
+      if (name.includes('google español') || name.includes('helena') || name.includes('alvaro') || name.includes('álvaro')) score += 30;
+      if (name.includes('compact')) score -= 25;
+      return score;
     }
 
-    async function fetchOsrmSegment(coordsArr, profile) {
-      if (coordsArr.length < 2) return null;
-      const str = coordsArr.map(c => `${c[1].toFixed(5)},${c[0].toFixed(5)}`).join(';');
-      const key = `${profile}:${str}`;
-      if (osrmMem[key]) return osrmMem[key];
+    function loadAndRankVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const all = speechSynthesis.getVoices() || [];
+      rankedVoices = all
+        .map(v => ({ voice: v, score: scoreSpanishVoice(v) }))
+        .filter(x => x.score > -200)
+        .sort((a, b) => b.score - a.score);
+
+      const sel = document.getElementById('voiceSelect');
+      if (!sel) return;
+      if (!rankedVoices.length) {
+        sel.innerHTML = `<option value="">Voz del sistema (es-ES)</option>`;
+        return;
+      }
+
+      const savedUri = state.settings.voiceUri;
+      const validSaved = rankedVoices.some(x => x.voice.voiceURI === savedUri);
+      const activeUri = validSaved ? savedUri : rankedVoices[0].voice.voiceURI;
+      if (!validSaved) state.settings.voiceUri = activeUri;
+
+      sel.innerHTML = rankedVoices.map(({ voice, score }) => {
+        const quality = score >= 80 ? ' ★ Alta' : '';
+        return `<option value="${escapeHtml(voice.voiceURI)}" ${voice.voiceURI === activeUri ? 'selected' : ''}>${escapeHtml(voice.name)} (${escapeHtml(voice.lang)})${quality}</option>`;
+      }).join('');
+
+      const chosen = rankedVoices.find(x => x.voice.voiceURI === activeUri) || rankedVoices[0];
+      const badge = document.getElementById('voiceQualityBadge');
+      if (badge && chosen) {
+        const high = chosen.score >= 80;
+        badge.textContent = high ? 'Calidad Alta' : 'Estándar';
+        badge.className = high
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-ok/15 text-ok shrink-0'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent/10 text-accent shrink-0';
+      }
+    }
+
+    function getActiveVoice() {
+      if (!rankedVoices.length) loadAndRankVoices();
+      const found = rankedVoices.find(x => x.voice.voiceURI === state.settings.voiceUri);
+      return found ? found.voice : (rankedVoices[0]?.voice || null);
+    }
+
+    function selectVoiceByUri(uri) {
+      state.settings.voiceUri = uri;
+      persist();
+      loadAndRankVoices();
+      if (currentAudioId && isAudioPlaying) playAudioById(currentAudioId);
+    }
+
+    function toggleAudioChime(enabled) {
+      state.settings.chimeEnabled = enabled;
+      persist();
+    }
+
+    function playSoftChime() {
+      if (!state.settings.chimeEnabled) return;
       try {
-        const stored = JSON.parse(SafeLS.get(OSRM_CACHE_KEY) || '{}');
-        if (stored[key]) { osrmMem[key] = stored[key]; return stored[key]; }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(528, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.07, ctx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.25);
+        setTimeout(() => ctx.close(), 350);
       } catch {}
+    }
 
-      if (!navigator.onLine) return null;
+    function splitIntoSentences(text) {
+      const matches = text.match(/[^.!?…]+[.!?…]+(\s|$)|[^.!?…]+$/g);
+      return (matches || [text]).map(s => s.trim()).filter(Boolean);
+    }
+
+    function renderTranscriptChunks() {
+      const box = document.getElementById('mpTranscriptBox');
+      box.innerHTML = audioChunks.map((sentence, idx) => {
+        const active = idx === audioChunkIndex && isAudioPlaying;
+        return `<p id="chunk-${idx}" class="transition ${active ? 'text-white font-semibold bg-white/10 rounded-lg px-2 py-1' : 'text-white/65 px-2'}">${escapeHtml(sentence)}</p>`;
+      }).join('');
+      const activeEl = document.getElementById(`chunk-${audioChunkIndex}`);
+      if (activeEl && !box.classList.contains('hidden')) activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function updateMediaSession(title) {
+      if (!('mediaSession' in navigator)) return;
       try {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 4500);
-        const r = await fetch(`https://router.project-osrm.org/route/v1/${profile}/${str}?overview=full&geometries=geojson`, { signal: ctrl.signal });
-        clearTimeout(t);
-        if (r.ok) {
-          const j = await r.json();
-          if (j.routes && j.routes[0]?.geometry?.coordinates) {
-            const pts = j.routes[0].geometry.coordinates.map(p => [p[1], p[0]]);
-            osrmMem[key] = pts;
-            try {
-              const stored = JSON.parse(SafeLS.get(OSRM_CACHE_KEY) || '{}');
-              stored[key] = pts;
-              SafeLS.set(OSRM_CACHE_KEY, JSON.stringify(stored));
-            } catch {}
-            return pts;
-          }
-        }
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: title,
+          artist: 'BCN & Montserrat · Audioguía',
+          album: 'Escapada Navidad 2026'
+        });
+        navigator.mediaSession.setActionHandler('play', () => togglePlayPauseAudio());
+        navigator.mediaSession.setActionHandler('pause', () => togglePlayPauseAudio());
+        navigator.mediaSession.setActionHandler('stop', () => stopAudio());
       } catch {}
-      return null;
     }
 
-    async function drawMapDynamic() {
-      if (!map) return;
-      routeGroup.clearLayers();
-      markersGroup.clearLayers();
-
-      const dayStops = state.stops.filter(s => s.day === activeDay);
-      const nextStop = dayStops.find(s => !s.visited);
-      if (!selectedMapStopId || !dayStops.some(s => s.id === selectedMapStopId)) {
-        selectedMapStopId = nextStop ? nextStop.id : (dayStops[0]?.id || null);
+    function speakNextChunk(token) {
+      if (token !== audioSessionToken || !isAudioPlaying || isAudioPaused) return;
+      if (audioChunkIndex >= audioChunks.length) {
+        isAudioPlaying = false;
+        isAudioPaused = false;
+        document.getElementById('mpProgress').style.width = '100%';
+        updateMiniPlayerUi();
+        renderTranscriptChunks();
+        renderAudioCatalog();
+        return;
       }
 
-      // Draw Stop Markers
-      dayStops.forEach((s, idx) => {
-        const isNext = nextStop && s.id === nextStop.id;
-        const cls = s.visited ? 'pin-done' : (isNext ? 'pin-next' : 'pin-pending');
-        const sz = isNext ? 35 : 30;
-        const lock = s.locked ? `<span class="pin-lock">🔒</span>` : '';
-        L.marker([s.lat, s.lng], {
-          icon: L.divIcon({ className: '', html: `<div class="pin ${cls}">${s.visited ? '✓' : idx + 1}${lock}</div>`, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] })
-        }).on('click', (ev) => {
-          L.DomEvent.stopPropagation(ev);
-          selectedMapStopId = s.id;
-          setSheetState('half');
-          renderMapSheet();
-        }).addTo(markersGroup);
-      });
+      const pct = Math.round((audioChunkIndex / audioChunks.length) * 100);
+      document.getElementById('mpProgress').style.width = `${pct}%`;
+      renderTranscriptChunks();
 
-      const profile = DAY_INFO[activeDay].osrm;
-      let anyFallback = false;
+      const utt = new SpeechSynthesisUtterance(audioChunks[audioChunkIndex]);
+      const voice = getActiveVoice();
+      if (voice) utt.voice = voice;
+      utt.lang = voice ? voice.lang : 'es-ES';
+      utt.rate = audioRate;
+      utt.pitch = 1.0;
 
-      // 1. Completed stops faint line
-      const doneStops = dayStops.filter(s => s.visited);
-      if (doneStops.length >= 2) {
-        const pts = doneStops.map(s => [s.lat, s.lng]);
-        L.polyline(pts, { color: '#8E8E93', weight: 3, opacity: 0.45 }).addTo(routeGroup);
-      }
-
-      // 2. Differentiated GPS -> Next pending stop dashed cyan/blue line
-      if (userLoc && nextStop) {
-        const gpsPts = await fetchOsrmSegment([[userLoc.lat, userLoc.lng], [nextStop.lat, nextStop.lng]], profile);
-        if (gpsPts) {
-          L.polyline(gpsPts, { color: '#00C7BE', weight: 4.5, opacity: 0.9, dashArray: '8, 7' }).addTo(routeGroup);
-        } else {
-          anyFallback = true;
-          L.polyline([[userLoc.lat, userLoc.lng], [nextStop.lat, nextStop.lng]], { color: '#00C7BE', weight: 3.5, opacity: 0.8, dashArray: '6, 8' }).addTo(routeGroup);
-        }
-      }
-
-      // 3. Remaining pending stops solid blue route
-      const pending = dayStops.filter(s => !s.visited);
-      if (pending.length >= 2) {
-        const pendPts = await fetchOsrmSegment(pending.map(s => [s.lat, s.lng]), profile);
-        if (pendPts) {
-          L.polyline(pendPts, { color: '#007AFF', weight: 4.5, opacity: 0.85 }).addTo(routeGroup);
-        } else {
-          anyFallback = true;
-          L.polyline(pending.map(s => [s.lat, s.lng]), { color: '#007AFF', weight: 3.5, opacity: 0.65, dashArray: '6, 8' }).addTo(routeGroup);
-        }
-      }
-
-      document.getElementById('routeOfflinePill').classList.toggle('hidden', !anyFallback);
-    }
-
-    function renderMapSheet() {
-      const box = document.getElementById('sheetContent');
-      const s = state.stops.find(x => x.id === selectedMapStopId);
-      if (!s) { box.innerHTML = `<div class="text-xs text-[#6E6E73]">Toca una parada en el mapa.</div>`; return; }
-
-      const refLat = userLoc ? userLoc.lat : BASE_HOME.lat;
-      const refLng = userLoc ? userLoc.lng : BASE_HOME.lng;
-      const legTxt = suggestTransit(refLat, refLng, s.lat, s.lng, s.day);
-      const audio = AUDIO_GUIDES.find(a => a.stopId === s.id);
-
-      box.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-[11px] font-bold text-accent">${escapeHtml(s.time)} ${s.badge ? `· ${escapeHtml(s.badge)}` : ''}</div>
-            <h3 class="text-[16px] font-bold leading-snug mt-0.5">${escapeHtml(s.name)}</h3>
-            <div class="text-[12px] text-[#6E6E73] dark:text-[#8E8E93] mt-0.5">${escapeHtml(legTxt)}</div>
-          </div>
-          <button onclick="toggleVisited('${escapeHtml(s.id)}')" class="min-w-[44px] min-h-[44px] rounded-2xl font-bold text-xs shrink-0 ${s.visited ? 'bg-ok text-white' : 'bg-black/[0.06] dark:bg-white/[0.12]'}">
-            ${s.visited ? '✓' : 'Hecho'}
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <a href="${appleMapsUrl(s.lat, s.lng, s.day)}" target="_blank" rel="noopener noreferrer" class="min-h-[42px] rounded-xl bg-[#1C1C1E] dark:bg-white text-white dark:text-[#1C1C1E] text-xs font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="compass" class="w-4 h-4"></i> Apple Maps
-          </a>
-          <a href="${googleMapsUrl(s.lat, s.lng, s.day)}" target="_blank" rel="noopener noreferrer" class="min-h-[42px] rounded-xl bg-accent text-white text-xs font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="map-pin" class="w-4 h-4"></i> Google Maps
-          </a>
-        </div>
-
-        ${audio ? `
-          <button onclick="playAudioById('${escapeHtml(audio.id)}')" class="w-full min-h-[42px] rounded-xl bg-accent/10 text-accent text-xs font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="headphones" class="w-4 h-4"></i> Escuchar audioguía (${escapeHtml(audio.duration)})
-          </button>
-        ` : ''}
-
-        ${s.notes ? `<p class="text-xs text-[#6E6E73] dark:text-[#AEAEB2] leading-relaxed">${escapeHtml(s.notes)}</p>` : ''}
-      `;
-      lucide.createIcons();
-    }
-
-    function setSheetState(st) {
-      const el = document.getElementById('mapSheet');
-      el.classList.remove('sheet-collapsed', 'sheet-half', 'sheet-expanded');
-      el.classList.add(`sheet-${st}`);
-    }
-    function cycleSheetState() {
-      const el = document.getElementById('mapSheet');
-      if (el.classList.contains('sheet-collapsed')) setSheetState('half');
-      else if (el.classList.contains('sheet-half')) setSheetState('expanded');
-      else setSheetState('collapsed');
-    }
-    function cycleMapLayer() {
-      const order = ['street', 'topo', 'sat'];
-      const next = order[(order.indexOf(activeLayer) + 1) % order.length];
-      map.removeLayer(mapLayers[activeLayer]);
-      mapLayers[next].addTo(map);
-      activeLayer = next;
-      showToast(`Mapa: ${next === 'street' ? 'Callejero' : next === 'topo' ? 'Relieve' : 'Satélite'}`);
-    }
-    function toggleTransitLayer() {
-      showTransit = !showTransit;
-      if (showTransit) transitGroup.addTo(map);
-      else map.removeLayer(transitGroup);
-      const b = document.getElementById('btnTransit');
-      b.classList.toggle('bg-accent', showTransit);
-      b.classList.toggle('text-white', showTransit);
-      b.classList.toggle('bg-white/95', !showTransit);
-    }
-    function fitMapToDay() {
-      if (!map) return;
-      const pts = state.stops.filter(s => s.day === activeDay).map(s => [s.lat, s.lng]);
-      if (userLoc) pts.push([userLoc.lat, userLoc.lng]);
-      if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [48, 48], maxZoom: 15 });
-    }
-    function toggleSimMode(force) {
-      simMode = typeof force === 'boolean' ? force : !simMode;
-      document.getElementById('simPill').classList.toggle('hidden', !simMode);
-    }
-
-    // =========================================================================
-    // 6. ULTRA-LOW BATTERY GPS ENGINE + VISIBILITYCHANGE AUTO-PAUSE
-    // =========================================================================
-    function stopGpsHardware() {
-      if (gpsTimer) { clearInterval(gpsTimer); gpsTimer = null; }
-      if (gpsWatchId !== null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
-    }
-
-    function startGpsHardware() {
-      stopGpsHardware();
-      const mode = state.settings.gpsMode || 'eco';
-      if (mode === 'manual' || !navigator.geolocation || document.hidden) return;
-
-      const handlePos = (pos) => {
-        const nextLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy, simulated: false };
-        // In precise mode, ignore micro-jitter < 25m to save battery and OSRM calls
-        if (mode === 'precise' && lastGpsDrawLoc && haversineKm(lastGpsDrawLoc.lat, lastGpsDrawLoc.lng, nextLoc.lat, nextLoc.lng) < 0.025) {
-          return;
-        }
-        userLoc = nextLoc;
-        onLocationUpdated(false);
+      utt.onend = () => {
+        if (token !== audioSessionToken || isAudioPaused) return;
+        audioChunkIndex++;
+        audioPauseTimer = setTimeout(() => speakNextChunk(token), 240);
+      };
+      utt.onerror = () => {
+        if (token !== audioSessionToken) return;
+        isAudioPlaying = false;
+        updateMiniPlayerUi();
       };
 
-      if (mode === 'eco') {
-        navigator.geolocation.getCurrentPosition(handlePos, () => {}, { enableHighAccuracy: false, maximumAge: 30000, timeout: 10000 });
-        gpsTimer = setInterval(() => {
-          if (!document.hidden) {
-            navigator.geolocation.getCurrentPosition(handlePos, () => {}, { enableHighAccuracy: false, maximumAge: 30000, timeout: 10000 });
-          }
-        }, 60000);
-      } else if (mode === 'precise') {
-        gpsWatchId = navigator.geolocation.watchPosition(handlePos, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
-      }
+      speechSynthesis.speak(utt);
     }
 
-    function locateOnce() {
-      if (!navigator.geolocation) { showToast('GPS no disponible; usa el Simulador en Mapa'); return; }
-      showToast('Obteniendo ubicación...');
-      navigator.geolocation.getCurrentPosition((pos) => {
-        userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy, simulated: false };
-        onLocationUpdated(true);
-        showToast('Ubicación actualizada');
-      }, () => {
-        showToast('Sin permiso GPS (usa Safari HTTPS o Simulador)');
-      }, { enableHighAccuracy: false, timeout: 10000 });
-    }
-
-    function onLocationUpdated(forceDraw) {
-      if (!userLoc) return;
-      lastGpsDrawLoc = { ...userLoc };
-      if (map) {
-        if (userMarker) map.removeLayer(userMarker);
-        if (userCircle) map.removeLayer(userCircle);
-        userCircle = L.circle([userLoc.lat, userLoc.lng], { radius: Math.min(userLoc.accuracy || 25, 180), color: '#007AFF', fillOpacity: 0.14, weight: 1 }).addTo(map);
-        userMarker = L.marker([userLoc.lat, userLoc.lng], { icon: L.divIcon({ className: '', html: `<div class="pin-user"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(map);
-      }
-      renderRouteTab();
-      renderMapSheet();
-      if (forceDraw || activeTab === 'mapa') drawMapDynamic();
-      checkAudioProximityRadar();
-    }
-
-    function setGpsMode(mode) {
-      state.settings.gpsMode = mode;
-      persist();
-      updateGpsUi();
-      startGpsHardware();
-    }
-
-    function cycleGpsMode() {
-      const order = ['eco', 'precise', 'manual'];
-      const next = order[(order.indexOf(state.settings.gpsMode || 'eco') + 1) % order.length];
-      setGpsMode(next);
-      showToast(`GPS: ${next === 'eco' ? 'Eco (60s)' : next === 'precise' ? 'Preciso (>25m)' : 'Manual'}`);
-    }
-
-    function updateGpsUi() {
-      const m = state.settings.gpsMode || 'eco';
-      const labels = { eco: 'GPS: Eco', precise: 'GPS: Preciso', manual: 'GPS: Manual' };
-      const colors = { eco: 'bg-ok', precise: 'bg-accent', manual: 'bg-[#8E8E93]' };
-      document.getElementById('gpsPillText').textContent = labels[m];
-      document.getElementById('gpsDot').className = `w-2 h-2 rounded-full ${colors[m]}`;
-      ['eco', 'precise', 'manual'].forEach(k => {
-        const b = document.getElementById(`gm-${k}`);
-        if (b) b.className = k === m ? 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#3A3A3C] shadow-sm' : 'py-2 rounded-lg text-xs font-medium text-[#6E6E73]';
-      });
-    }
-
-    function centerOnUser() {
-      if (userLoc && map) map.flyTo([userLoc.lat, userLoc.lng], 16, { duration: 0.5 });
-      else locateOnce();
-    }
-
-    // Auto-pause GPS when screen turns off or app goes to background
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopGpsHardware();
-      else startGpsHardware();
-    });
-
-    // =========================================================================
-    // 7. WEB SPEECH API AUDIOGUIDE + PROXIMITY RADAR (< 150m)
-    // =========================================================================
-    function getBestSpanishVoice() {
-      const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-      const es = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('es'));
-      const preferred = ['mónica', 'monica', 'jorge', 'paulina', 'luciana', 'google español'];
-      for (const p of preferred) {
-        const found = es.find(v => v.name.toLowerCase().includes(p));
-        if (found) return found;
-      }
-      return es.find(v => v.lang.toLowerCase() === 'es-es') || es[0] || null;
+    function testSelectedVoice() {
+      if (!('speechSynthesis' in window)) { showToast('Web Speech no soportado'); return; }
+      stopAudio();
+      playSoftChime();
+      const utt = new SpeechSynthesisUtterance('Hola, soy tu audioguía de Barcelona. Hoy recorreremos lo mejor de la ciudad con voz clara y natural.');
+      const v = getActiveVoice();
+      if (v) utt.voice = v;
+      utt.lang = v ? v.lang : 'es-ES';
+      utt.rate = audioRate;
+      speechSynthesis.speak(utt);
     }
 
     function playAudioById(id) {
@@ -1192,55 +552,42 @@
         return;
       }
       speechSynthesis.cancel();
-      clearInterval(audioProgTimer);
+      clearTimeout(audioPauseTimer);
 
+      audioSessionToken++;
+      const token = audioSessionToken;
       currentAudioId = id;
       isAudioPlaying = true;
       isAudioPaused = false;
+      audioChunks = splitIntoSentences(item.script);
+      audioChunkIndex = 0;
 
       if (!state.listenedAudios.includes(id)) {
         state.listenedAudios.push(id);
         persist();
       }
 
-      const utt = new SpeechSynthesisUtterance(item.script);
-      const voice = getBestSpanishVoice();
-      if (voice) utt.voice = voice;
-      utt.lang = voice ? voice.lang : 'es-ES';
-      utt.rate = audioRate;
-
-      const estMs = Math.max(15000, (item.script.length / 14) * 1000 / audioRate);
-      audioStartTs = Date.now();
-
-      utt.onend = () => { isAudioPlaying = false; isAudioPaused = false; clearInterval(audioProgTimer); document.getElementById('mpProgress').style.width = '100%'; updateMiniPlayerUi(); renderAudioCatalog(); };
-      utt.onerror = () => { isAudioPlaying = false; clearInterval(audioProgTimer); updateMiniPlayerUi(); };
-
-      speechUtterance = utt;
-      speechSynthesis.speak(utt);
-
+      playSoftChime();
+      updateMediaSession(item.title);
       document.getElementById('mpTitle').textContent = item.title;
-      document.getElementById('mpTranscriptBox').textContent = item.script;
+      document.getElementById('mpProgress').style.width = '0%';
       document.getElementById('miniPlayer').classList.remove('hidden');
       document.getElementById('radarBanner').classList.add('hidden');
       updateMiniPlayerUi();
       renderAudioCatalog();
 
-      audioProgTimer = setInterval(() => {
-        if (!isAudioPaused && isAudioPlaying) {
-          const pct = Math.min(98, Math.round(((Date.now() - audioStartTs) / estMs) * 100));
-          document.getElementById('mpProgress').style.width = `${pct}%`;
-        }
-      }, 400);
+      setTimeout(() => speakNextChunk(token), state.settings.chimeEnabled ? 220 : 20);
     }
 
     function togglePlayPauseAudio() {
       if (!currentAudioId) return;
       if (isAudioPlaying && !isAudioPaused) {
-        speechSynthesis.pause();
         isAudioPaused = true;
+        clearTimeout(audioPauseTimer);
+        speechSynthesis.cancel();
       } else if (isAudioPaused) {
-        speechSynthesis.resume();
         isAudioPaused = false;
+        speakNextChunk(audioSessionToken);
       } else {
         playAudioById(currentAudioId);
       }
@@ -1248,8 +595,9 @@
     }
 
     function stopAudio() {
+      audioSessionToken++;
+      clearTimeout(audioPauseTimer);
       if ('speechSynthesis' in window) speechSynthesis.cancel();
-      clearInterval(audioProgTimer);
       isAudioPlaying = false; isAudioPaused = false; currentAudioId = null;
       document.getElementById('miniPlayer').classList.add('hidden');
       document.getElementById('mpTranscriptBox').classList.add('hidden');
@@ -1257,447 +605,33 @@
     }
 
     function cycleAudioRate() {
-      const rates = [0.9, 1.0, 1.2];
+      const rates = [0.8, 0.95, 1.1, 1.25];
       audioRate = rates[(rates.indexOf(audioRate) + 1) % rates.length];
-      document.getElementById('mpRateBtn').textContent = `${audioRate.toFixed(1)}x`;
-      if (currentAudioId && isAudioPlaying) playAudioById(currentAudioId);
+      document.getElementById('mpRateBtn').textContent = `${audioRate}x`;
+      const lbl = document.getElementById('voiceRateLabel');
+      if (lbl) lbl.textContent = `${audioRate}x`;
+      if (currentAudioId && isAudioPlaying && !isAudioPaused) {
+        clearTimeout(audioPauseTimer);
+        speechSynthesis.cancel();
+        speakNextChunk(audioSessionToken);
+      }
     }
 
     function toggleTranscript() {
-      document.getElementById('mpTranscriptBox').classList.toggle('hidden');
+      const box = document.getElementById('mpTranscriptBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) renderTranscriptChunks();
     }
-
-    function updateMiniPlayerUi() {
-      const btn = document.getElementById('mpPlayBtn');
-      btn.innerHTML = (isAudioPlaying && !isAudioPaused)
-        ? `<i data-lucide="pause" class="w-4 h-4"></i>`
-        : `<i data-lucide="play" class="w-4 h-4"></i>`;
-      lucide.createIcons();
-    }
-
-    function toggleAudioRadar(enabled) {
-      state.settings.radarEnabled = enabled;
-      persist();
-      if (!enabled) document.getElementById('radarBanner').classList.add('hidden');
-      else checkAudioProximityRadar();
-    }
-
-    function checkAudioProximityRadar() {
-      const banner = document.getElementById('radarBanner');
-      if (!state.settings.radarEnabled || !userLoc || isAudioPlaying) { banner.classList.add('hidden'); return; }
-      let best = null, bestKm = Infinity;
-      AUDIO_GUIDES.forEach(a => {
-        if (state.listenedAudios.includes(a.id) || a.id === dismissedRadarId) return;
-        const d = haversineKm(userLoc.lat, userLoc.lng, a.lat, a.lng);
-        if (d <= 0.15 && d < bestKm) { best = a; bestKm = d; }
-      });
-      if (best) {
-        document.getElementById('radarDist').textContent = fmtDist(bestKm);
-        document.getElementById('radarTitle').textContent = best.title;
-        document.getElementById('radarPlayBtn').onclick = () => playAudioById(best.id);
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
-    }
-
-    function dismissRadar() {
-      if (userLoc) {
-        const near = AUDIO_GUIDES.find(a => haversineKm(userLoc.lat, userLoc.lng, a.lat, a.lng) <= 0.15 && !state.listenedAudios.includes(a.id));
-        if (near) dismissedRadarId = near.id;
-      }
-      document.getElementById('radarBanner').classList.add('hidden');
-    }
-
-    // =========================================================================
-    // 8. RENDERING VIEWS (PROGRESSIVE DISCLOSURE + POINTER DRAG HANDLE)
-    // =========================================================================
-    function renderAll() {
-      applyTheme();
-      updateGpsUi();
-      renderHeader();
-      renderRouteTab();
-      drawMapDynamic();
-      renderMapSheet();
-      renderAudioCatalog();
-      renderExtras();
-      renderTickets();
-      renderExpenses();
-      renderPhotos();
-      lucide.createIcons();
-    }
-
-    function renderHeader() {
-      const dayStops = state.stops.filter(s => s.day === activeDay);
-      const done = dayStops.filter(s => s.visited).length;
-      const pct = dayStops.length ? Math.round((done / dayStops.length) * 100) : 0;
-      document.getElementById('headerSubtitle').textContent = DAY_INFO[activeDay].label;
-      document.getElementById('progressText').textContent = `${done}/${dayStops.length}`;
-      document.getElementById('progressBar').style.width = `${pct}%`;
-
-      [1, 2, 3].forEach(d => {
-        const b = document.getElementById(`dayBtn-${d}`);
-        b.className = d === activeDay
-          ? 'py-1.5 rounded-[8px] text-[12px] font-semibold transition bg-white dark:bg-[#3A3A3C] shadow-sm'
-          : 'py-1.5 rounded-[8px] text-[12px] font-medium text-[#6E6E73] dark:text-[#8E8E93] transition';
-      });
-    }
-
-    function renderRouteTab() {
-      const dayStops = state.stops.filter(s => s.day === activeDay);
-      const nextStop = dayStops.find(s => !s.visited);
-
-      // GPS -> Next Stop Summary Card
-      const nextCard = document.getElementById('nextLegCard');
-      if (userLoc && nextStop) {
-        document.getElementById('nextLegTitle').textContent = nextStop.name;
-        document.getElementById('nextLegMeta').textContent = suggestTransit(userLoc.lat, userLoc.lng, nextStop.lat, nextStop.lng, activeDay);
-        nextCard.classList.remove('hidden');
-      } else {
-        nextCard.classList.add('hidden');
-      }
-
-      const list = document.getElementById('stopsList');
-      list.innerHTML = dayStops.map((s, idx) => {
-        const isNext = nextStop && s.id === nextStop.id;
-        const audio = AUDIO_GUIDES.find(a => a.stopId === s.id);
-        let legInfo = '';
-        if (idx === 0) {
-          const refLat = userLoc ? userLoc.lat : BASE_HOME.lat;
-          const refLng = userLoc ? userLoc.lng : BASE_HOME.lng;
-          legInfo = (userLoc ? 'Desde tu GPS: ' : 'Desde Sant Adrià: ') + suggestTransit(refLat, refLng, s.lat, s.lng, s.day);
-        } else {
-          legInfo = '↓ ' + suggestTransit(dayStops[idx - 1].lat, dayStops[idx - 1].lng, s.lat, s.lng, s.day);
-        }
-
-        return `
-          <article data-stop-id="${escapeHtml(s.id)}" class="stop-card bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 border ${isNext ? 'border-accent ring-1 ring-accent/25' : 'border-black/[0.06] dark:border-white/[0.08]'} ${s.visited ? 'opacity-60' : ''} transition">
-            <div class="flex items-center gap-3">
-              <!-- Check Circle -->
-              <button onclick="toggleVisited('${escapeHtml(s.id)}')" aria-label="Marcar visitada"
-                class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs shrink-0 active:scale-90 transition ${s.visited ? 'bg-ok text-white' : (isNext ? 'bg-accent text-white' : 'bg-black/[0.06] dark:bg-white/[0.1]')}">
-                ${s.visited ? '✓' : idx + 1}
-              </button>
-
-              <!-- Minimal Progressive Disclosure Body (Tap to open full sheet) -->
-              <div onclick="openStopDetail('${escapeHtml(s.id)}')" class="flex-1 min-w-0 cursor-pointer">
-                <div class="flex items-center gap-1.5 text-[11px]">
-                  <span class="font-bold text-accent">${escapeHtml(s.time)}</span>
-                  ${s.badge ? `<span class="px-1.5 py-0.5 rounded-md bg-black/[0.05] dark:bg-white/[0.1] text-[#6E6E73] dark:text-[#AEAEB2] font-medium truncate">${escapeHtml(s.badge)}</span>` : ''}
-                  ${s.locked ? `<span class="text-[10px]">🔒</span>` : ''}
-                </div>
-                <h3 class="text-[15px] font-bold leading-snug mt-0.5 truncate ${s.visited ? 'line-through text-[#8E8E93]' : ''}">${escapeHtml(s.name)}</h3>
-                <div class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] mt-0.5 truncate">${escapeHtml(legInfo)}</div>
-              </div>
-
-              <!-- Quick Audio + Drag Handle + Up/Down -->
-              <div class="flex items-center gap-1 shrink-0">
-                ${audio ? `
-                  <button onclick="playAudioById('${escapeHtml(audio.id)}')" aria-label="Escuchar audio" class="w-9 h-9 rounded-full bg-accent/10 text-accent flex items-center justify-center active:scale-90">
-                    <i data-lucide="headphones" class="w-4 h-4"></i>
-                  </button>
-                ` : ''}
-                <div class="flex flex-col items-center">
-                  <button onclick="moveStop('${escapeHtml(s.id)}', -1)" class="p-0.5 text-[#8E8E93] hover:text-accent" aria-label="Subir"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
-                  <div class="drag-handle px-1 py-0.5 text-[#8E8E93]" title="Arrastrar"><i data-lucide="grip-horizontal" class="w-3.5 h-3.5"></i></div>
-                  <button onclick="moveStop('${escapeHtml(s.id)}', 1)" class="p-0.5 text-[#8E8E93] hover:text-accent" aria-label="Bajar"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
-                </div>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      attachDragHandles();
-      lucide.createIcons();
-    }
-
-    function attachDragHandles() {
-      const list = document.getElementById('stopsList');
-      list.querySelectorAll('.drag-handle').forEach(handle => {
-        handle.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          const card = handle.closest('.stop-card');
-          const stopId = card.dataset.stopId;
-          card.classList.add('card-dragging');
-          handle.setPointerCapture(e.pointerId);
-
-          const onMove = (ev) => {
-            const target = [...list.querySelectorAll('.stop-card')].find(c => {
-              if (c === card) return false;
-              const r = c.getBoundingClientRect();
-              return ev.clientY >= r.top && ev.clientY <= r.bottom;
-            });
-            if (target) {
-              const iA = state.stops.findIndex(s => s.id === stopId);
-              const iB = state.stops.findIndex(s => s.id === target.dataset.stopId);
-              if (iA !== -1 && iB !== -1 && iA !== iB) {
-                const [m] = state.stops.splice(iA, 1);
-                state.stops.splice(iB, 0, m);
-                if (iA < iB) target.after(card); else target.before(card);
-              }
-            }
-          };
-          const onUp = () => {
-            card.classList.remove('card-dragging');
-            handle.removeEventListener('pointermove', onMove);
-            handle.removeEventListener('pointerup', onUp);
-            handle.removeEventListener('pointercancel', onUp);
-            persist();
-            renderAll();
-          };
-          handle.addEventListener('pointermove', onMove);
-          handle.addEventListener('pointerup', onUp);
-          handle.addEventListener('pointercancel', onUp);
-        });
-      });
-    }
-
-    function openStopDetail(id) {
-      const s = state.stops.find(x => x.id === id);
-      if (!s) return;
-      const audio = AUDIO_GUIDES.find(a => a.stopId === s.id);
-      const refLat = userLoc ? userLoc.lat : BASE_HOME.lat;
-      const refLng = userLoc ? userLoc.lng : BASE_HOME.lng;
-
-      document.getElementById('detTimeBadge').textContent = `${s.time} ${s.badge ? '· ' + s.badge : ''}`;
-      document.getElementById('detailBody').innerHTML = `
-        <h3 class="text-lg font-bold leading-snug">${escapeHtml(s.name)}</h3>
-        <div class="p-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-xs font-medium">
-          ${escapeHtml((userLoc ? 'Desde tu GPS: ' : 'Desde Sant Adrià: ') + suggestTransit(refLat, refLng, s.lat, s.lng, s.day))}
-        </div>
-        ${s.notes ? `<p class="text-xs text-[#6E6E73] dark:text-[#AEAEB2] leading-relaxed">${escapeHtml(s.notes)}</p>` : ''}
-
-        ${audio ? `
-          <div class="p-3.5 rounded-2xl bg-accent/[0.08] border border-accent/20 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-accent">Audioguía (${escapeHtml(audio.duration)})</span>
-              <button onclick="playAudioById('${escapeHtml(audio.id)}')" class="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold flex items-center gap-1">
-                <i data-lucide="play" class="w-3.5 h-3.5"></i> Escuchar
-              </button>
-            </div>
-            <p class="text-[11px] text-[#6E6E73] dark:text-[#AEAEB2] line-clamp-3">${escapeHtml(audio.script)}</p>
-          </div>
-        ` : ''}
-
-        <div class="grid grid-cols-2 gap-2">
-          <a href="${appleMapsUrl(s.lat, s.lng, s.day)}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] rounded-xl bg-[#1C1C1E] dark:bg-white text-white dark:text-[#1C1C1E] text-xs font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="compass" class="w-4 h-4"></i> Apple Maps
-          </a>
-          <a href="${googleMapsUrl(s.lat, s.lng, s.day)}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] rounded-xl bg-accent text-white text-xs font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="map-pin" class="w-4 h-4"></i> Google Maps
-          </a>
-        </div>
-
-        <div class="flex items-center justify-between pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
-          <button onclick="closeModal('detailModal'); openPhotoModal('${escapeHtml(s.id)}')" class="min-h-[40px] px-3 rounded-xl bg-black/[0.05] dark:bg-white/[0.1] text-xs font-semibold flex items-center gap-1.5">
-            <i data-lucide="camera" class="w-4 h-4"></i> Añadir foto
-          </button>
-          <button onclick="closeModal('detailModal'); openStopFormModal('${escapeHtml(s.id)}')" class="min-h-[40px] px-3 rounded-xl text-xs font-bold text-accent">
-            Editar parada
-          </button>
-        </div>
-      `;
-      openModal('detailModal');
-    }
-
+<!-- ... existing code ... -->
     function renderAudioCatalog() {
       document.getElementById('radarToggle').checked = !!state.settings.radarEnabled;
+      const chimeEl = document.getElementById('chimeToggle');
+      if (chimeEl) chimeEl.checked = state.settings.chimeEnabled !== false;
       const box = document.getElementById('audioCatalog');
-      box.innerHTML = AUDIO_GUIDES.map(a => {
-        const playing = currentAudioId === a.id && isAudioPlaying;
-        const listened = state.listenedAudios.includes(a.id);
-        const dist = userLoc ? ` · ${fmtDist(haversineKm(userLoc.lat, userLoc.lng, a.lat, a.lng))}` : '';
-        return `
-          <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 border ${playing ? 'border-accent' : 'border-black/[0.06] dark:border-white/[0.08]'} flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-[11px] font-semibold text-[#6E6E73] dark:text-[#8E8E93]">
-                ${a.day === 2 ? 'Lunes 7' : 'Martes 8'} · ${escapeHtml(a.duration)}${escapeHtml(dist)} ${listened ? '· ✓ Escuchado' : ''}
-              </div>
-              <h4 class="text-[14px] font-bold truncate mt-0.5">${escapeHtml(a.title)}</h4>
-            </div>
-            <button onclick="playAudioById('${escapeHtml(a.id)}')" class="w-10 h-10 rounded-full ${playing ? 'bg-accent text-white' : 'bg-accent/10 text-accent'} flex items-center justify-center shrink-0 active:scale-90">
-              <i data-lucide="${playing ? 'volume-2' : 'play'}" class="w-4 h-4"></i>
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderExtras() {
-      const renderList = (arr, targetId) => {
-        document.getElementById(targetId).innerHTML = arr.map(item => {
-          const added = state.stops.some(s => s.name === item.name && s.day === 2);
-          return `
-            <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="text-[11px] font-semibold text-accent">${escapeHtml(item.badge)}</div>
-                <div class="text-[14px] font-bold truncate mt-0.5">${escapeHtml(item.name)}</div>
-                <div class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] mt-0.5">${escapeHtml(item.notes)}</div>
-              </div>
-              <button onclick="addExtraToMonday('${escapeHtml(item.id)}')" ${added ? 'disabled' : ''} class="min-h-[38px] px-3 rounded-xl text-xs font-bold shrink-0 ${added ? 'bg-ok/15 text-ok' : 'bg-accent text-white active:scale-95'}">
-                ${added ? 'Añadido ✓' : '+ Lunes'}
-              </button>
-            </div>
-          `;
-        }).join('');
-      };
-      renderList(EXTRAS_PLACES, 'extrasPlacesList');
-      renderList(EXTRAS_FOOD, 'extrasFoodList');
-    }
-
-    function addExtraToMonday(extraId) {
-      const item = [...EXTRAS_PLACES, ...EXTRAS_FOOD].find(x => x.id === extraId);
-      if (!item) return;
-      state.stops.push({
-        id: 'st-' + Date.now(), day: 2, time: item.time, name: item.name,
-        lat: item.lat, lng: item.lng, badge: item.badge, locked: false, visited: false, notes: item.notes
-      });
-      activeDay = 2;
-      persist();
-      renderAll();
-      showToast(`Añadido al Lunes 7: ${item.name}`);
-    }
-
-    // =========================================================================
-    // 9. TICKETS QR, EXPENSES, PHOTOS & DIAGNOSTICS
-    // =========================================================================
-    async function loadMedia() {
-      try {
-        mediaPhotos = (await idbGetAll('photos')).sort((a, b) => (b.ts || 0) - (a.ts || 0));
-        const tks = await idbGetAll('tickets');
-        mediaTickets = {};
-        tks.forEach(t => { mediaTickets[t.id] = t; });
-      } catch {}
-    }
-
-    function renderTickets() {
-      document.getElementById('morePanel-tickets').innerHTML = TICKET_SLOTS.map(sl => {
-        const sv = mediaTickets[sl.id] || {};
-        return `
-          <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 border border-black/[0.06] dark:border-white/[0.08] space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div class="text-sm font-bold">${escapeHtml(sl.name)}</div>
-                <div class="text-[11px] text-[#6E6E73]">${escapeHtml(sl.sub)}</div>
-              </div>
-              ${sv.dataUrl ? `<button onclick="openQr('${escapeHtml(sl.id)}')" class="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold">Mostrar QR</button>` : ''}
-            </div>
-            <div class="flex gap-2">
-              <input type="text" value="${escapeHtml(sv.code || '')}" onchange="saveTicketCode('${escapeHtml(sl.id)}', this.value)" placeholder="Localizador..." class="flex-1 min-h-[38px] px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-xs font-mono" />
-              <label class="min-h-[38px] px-3 rounded-xl bg-black/[0.06] dark:bg-white/[0.1] text-xs font-semibold flex items-center cursor-pointer">
-                ${sv.dataUrl ? 'Cambiar' : 'Subir QR'}
-                <input type="file" accept="image/*" onchange="uploadTicketQr('${escapeHtml(sl.id)}', event)" class="hidden" />
-              </label>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function saveTicketCode(id, code) {
-      const cur = mediaTickets[id] || { id };
-      cur.code = String(code).slice(0, 40);
-      mediaTickets[id] = cur;
-      await idbPut('tickets', cur);
-      showToast('Localizador guardado');
-    }
-
-    function uploadTicketQr(id, e) {
-      const f = e.target.files[0];
-      if (!f || !f.type.startsWith('image/')) return;
-      compressCanvas(f, 1400, 0.85, async (url) => {
-        const cur = mediaTickets[id] || { id, code: '' };
-        cur.dataUrl = url;
-        mediaTickets[id] = cur;
-        await idbPut('tickets', cur);
-        renderTickets();
-        showToast('QR guardado en IndexedDB');
-      });
-    }
-
-    function openQr(id) {
-      const sv = mediaTickets[id];
-      const sl = TICKET_SLOTS.find(x => x.id === id);
-      if (!sv?.dataUrl) return;
-      document.getElementById('qrTitle').textContent = sl ? sl.name : 'Entrada';
-      document.getElementById('qrImg').src = sv.dataUrl;
-      document.getElementById('qrCodeTxt').textContent = sv.code || '';
-      document.getElementById('qrCodeTxt').classList.toggle('hidden', !sv.code);
-      openModal('qrModal');
-    }
-
-    function renderExpenses() {
-      const realSum = state.expenses.filter(e => e.real).reduce((a, b) => a + Number(b.amount || 0), 0);
-      document.getElementById('expTotal').textContent = `${realSum.toFixed(2).replace('.', ',')} €`;
-      document.getElementById('expPerPerson').textContent = `${(realSum / 2).toFixed(2).replace('.', ',')} €`;
-      document.getElementById('expensesList').innerHTML = state.expenses.map(e => `
-        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3 border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2">
-          <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
-            <input type="checkbox" ${e.real ? 'checked' : ''} onchange="toggleExp('${escapeHtml(e.id)}')" class="w-4 h-4 rounded text-ok" />
-            <span class="text-xs font-semibold truncate">${escapeHtml(e.title)}</span>
-          </label>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs font-bold">${Number(e.amount).toFixed(2).replace('.', ',')} €</span>
-            <button onclick="delExp('${escapeHtml(e.id)}')" class="text-[#8E8E93] hover:text-danger p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderPhotos() {
-      const g = document.getElementById('photosGrid');
-      if (!mediaPhotos.length) {
-        g.innerHTML = `<div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-6 text-center text-xs text-[#6E6E73]">Sin fotos aún. Se guardan en IndexedDB sin metadatos EXIF.</div>`;
-        return;
-      }
-      g.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${mediaPhotos.map(p => `
-        <div class="relative aspect-square rounded-2xl overflow-hidden bg-black/10">
-          <img src="${p.dataUrl}" alt="Foto" class="w-full h-full object-cover" />
-          <button onclick="deletePhoto('${escapeHtml(p.id)}')" class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-2 text-white text-[10px] font-semibold truncate">${escapeHtml(p.caption || p.stopName)}</div>
-        </div>
-      `).join('')}</div>`;
-    }
-
-    function compressCanvas(file, maxDim, q, cb) {
-      const rd = new FileReader();
-      rd.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas');
-          let w = img.width, h = img.height;
-          if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
-          else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
-          c.width = w; c.height = h;
-          c.getContext('2d').drawImage(img, 0, 0, w, h);
-          cb(c.toDataURL('image/jpeg', q));
-        };
-        img.src = ev.target.result;
-      };
-      rd.readAsDataURL(file);
-    }
-
-    // =========================================================================
-    // 10. UI ACTIONS, CRUD, BACKUP & DIAGNOSTICS
-    // =========================================================================
-    function switchTab(t) {
-      activeTab = t;
-      ['ruta', 'mapa', 'audio', 'mas'].forEach(k => {
-        document.getElementById(`tab-${k}`).classList.toggle('hidden', k !== t);
-        const n = document.getElementById(`nav-${k}`);
-        n.classList.toggle('text-accent', k === t);
-        n.classList.toggle('font-semibold', k === t);
-        n.classList.toggle('text-[#8E8E93]', k !== t);
-      });
-      if (t === 'mapa' && map) setTimeout(() => { map.invalidateSize(); fitMapToDay(); }, 120);
-    }
-
-    function selectDay(d) { activeDay = d; selectedMapStopId = null; renderAll(); if (activeTab === 'mapa') fitMapToDay(); }
-
+<!-- ... existing code ... -->
     function selectMoreSub(sub) {
       activeMoreSub = sub;
-      ['extras', 'tickets', 'gastos', 'fotos', 'ajustes'].forEach(k => {
+      ['extras', 'gastos', 'fotos', 'instalar', 'tickets', 'ajustes'].forEach(k => {
         document.getElementById(`morePanel-${k}`).classList.toggle('hidden', k !== sub);
         const b = document.getElementById(`moreBtn-${k}`);
         b.className = k === sub
@@ -1705,195 +639,7 @@
           : 'px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition bg-black/[0.06] dark:bg-white/[0.1]';
       });
     }
-
-    function toggleVisited(id) {
-      const s = state.stops.find(x => x.id === id);
-      if (!s) return;
-      s.visited = !s.visited;
-      persist(); renderAll();
-    }
-
-    function moveStop(id, dir) {
-      const i = state.stops.findIndex(s => s.id === id);
-      const day = state.stops[i]?.day;
-      const same = state.stops.map((s, idx) => s.day === day ? idx : -1).filter(idx => idx !== -1);
-      const p = same.indexOf(i), tgt = p + dir;
-      if (tgt < 0 || tgt >= same.length) return;
-      const sw = same[tgt];
-      [state.stops[i], state.stops[sw]] = [state.stops[sw], state.stops[i]];
-      persist(); renderAll();
-    }
-
-    function optimizeByProximity() {
-      const dayStops = state.stops.filter(s => s.day === activeDay);
-      const done = dayStops.filter(s => s.visited), pend = dayStops.filter(s => !s.visited);
-      const flex = pend.filter(s => !s.locked);
-      if (flex.length < 2) { showToast('No hay suficientes paradas flexibles'); return; }
-      let cLat = userLoc ? userLoc.lat : BASE_HOME.lat, cLng = userLoc ? userLoc.lng : BASE_HOME.lng;
-      const pool = [...flex], sorted = [];
-      while (pool.length) {
-        let bi = 0, bd = Infinity;
-        pool.forEach((p, idx) => { const d = haversineKm(cLat, cLng, p.lat, p.lng); if (d < bd) { bd = d; bi = idx; } });
-        const ch = pool.splice(bi, 1)[0];
-        sorted.push(ch); cLat = ch.lat; cLng = ch.lng;
-      }
-      let fp = 0;
-      const merged = pend.map(s => s.locked ? s : sorted[fp++]);
-      const all = [];
-      [1, 2, 3].forEach(d => all.push(...(d === activeDay ? [...done, ...merged] : state.stops.filter(s => s.day === d))));
-      state.stops = all;
-      persist(); renderAll();
-      showToast('Reordenado por cercanía (reservas fijas respetadas)');
-    }
-
-    function openStopFormModal(id = null) {
-      const s = id ? state.stops.find(x => x.id === id) : null;
-      document.getElementById('stopFormTitle').textContent = s ? 'Editar parada' : 'Añadir parada';
-      document.getElementById('fId').value = s ? s.id : '';
-      document.getElementById('fName').value = s ? s.name : '';
-      document.getElementById('fDay').value = s ? s.day : activeDay;
-      document.getElementById('fTime').value = s ? s.time : '';
-      document.getElementById('fLat').value = s ? s.lat : '41.4000';
-      document.getElementById('fLng').value = s ? s.lng : '2.1700';
-      document.getElementById('fLocked').checked = s ? !!s.locked : false;
-      document.getElementById('fNotes').value = s ? (s.notes || '') : '';
-      document.getElementById('btnDelStop').classList.toggle('hidden', !s);
-      openModal('stopFormModal');
-    }
-
-    function saveStopForm(e) {
-      e.preventDefault();
-      const id = document.getElementById('fId').value;
-      const data = {
-        day: Number(document.getElementById('fDay').value),
-        name: document.getElementById('fName').value.trim(),
-        time: document.getElementById('fTime').value.trim(),
-        lat: parseFloat(document.getElementById('fLat').value),
-        lng: parseFloat(document.getElementById('fLng').value),
-        locked: document.getElementById('fLocked').checked,
-        notes: document.getElementById('fNotes').value.trim()
-      };
-      if (id) {
-        const i = state.stops.findIndex(x => x.id === id);
-        if (i !== -1) state.stops[i] = { ...state.stops[i], ...data };
-      } else {
-        state.stops.push({ id: 'st-' + Date.now(), badge: 'Personalizada', visited: false, ...data });
-      }
-      closeModal('stopFormModal');
-      persist(); renderAll();
-      showToast('Parada guardada');
-    }
-
-    function deleteEditingStop() {
-      const id = document.getElementById('fId').value;
-      state.stops = state.stops.filter(s => s.id !== id);
-      closeModal('stopFormModal');
-      persist(); renderAll();
-      showToast('Parada eliminada');
-    }
-
-    function openPhotoModal(preId = null) {
-      tempPhotoUrl = null;
-      document.getElementById('phStopSel').innerHTML = state.stops.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === preId ? 'selected' : ''}>D${s.day} · ${escapeHtml(s.name)}</option>`).join('');
-      document.getElementById('phPrev').classList.add('hidden');
-      document.getElementById('phFile').value = '';
-      document.getElementById('phCap').value = '';
-      document.getElementById('btnSavePh').disabled = true;
-      openModal('photoModal');
-    }
-
-    function handlePhotoPick(e) {
-      const f = e.target.files[0];
-      if (!f || !f.type.startsWith('image/')) return;
-      compressCanvas(f, 1400, 0.82, (url) => {
-        tempPhotoUrl = url;
-        const p = document.getElementById('phPrev');
-        p.src = url; p.classList.remove('hidden');
-        document.getElementById('btnSavePh').disabled = false;
-      });
-    }
-
-    async function savePhoto(e) {
-      e.preventDefault();
-      if (!tempPhotoUrl) return;
-      const stopId = document.getElementById('phStopSel').value;
-      const s = state.stops.find(x => x.id === stopId);
-      const item = { id: 'ph-' + Date.now(), stopId, stopName: s ? s.name : 'Barcelona', caption: document.getElementById('phCap').value.trim(), dataUrl: tempPhotoUrl, ts: Date.now() };
-      await idbPut('photos', item);
-      mediaPhotos.unshift(item);
-      closeModal('photoModal');
-      renderPhotos();
-      showToast('Foto guardada en IndexedDB');
-    }
-
-    async function deletePhoto(id) {
-      await idbDelete('photos', id);
-      mediaPhotos = mediaPhotos.filter(p => p.id !== id);
-      renderPhotos();
-    }
-
-    function addExpense(e) {
-      e.preventDefault();
-      const title = document.getElementById('expTitle').value.trim();
-      const amount = parseFloat(document.getElementById('expAmount').value);
-      if (!title || isNaN(amount)) return;
-      state.expenses.unshift({ id: 'ex-' + Date.now(), title, amount, real: true });
-      document.getElementById('expTitle').value = '';
-      document.getElementById('expAmount').value = '';
-      persist(); renderExpenses();
-    }
-    function toggleExp(id) { const e = state.expenses.find(x => x.id === id); if (e) { e.real = !e.real; persist(); renderExpenses(); } }
-    function delExp(id) { state.expenses = state.expenses.filter(x => x.id !== id); persist(); renderExpenses(); }
-
-    function applyTheme() {
-      const m = state.settings.theme || 'auto';
-      const dark = m === 'dark' || (m === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.classList.toggle('dark', dark);
-      document.getElementById('metaThemeColor').setAttribute('content', dark ? '#000000' : '#F5F5F7');
-      ['auto', 'light', 'dark'].forEach(k => {
-        const b = document.getElementById(`th-${k}`);
-        if (b) b.className = k === m ? 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#3A3A3C] shadow-sm' : 'py-2 rounded-lg text-xs font-medium text-[#6E6E73]';
-      });
-    }
-    function setTheme(m) { state.settings.theme = m; persist(); applyTheme(); }
-
-    function exportJson() {
-      const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'BCN-Guia-v3', state }, null, 2)], { type: 'application/json' }));
-      const a = document.createElement('a'); a.href = url; a.download = 'bcn-guia-backup.json'; a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup exportado');
-    }
-    function importJson(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = (ev) => {
-        try {
-          const p = JSON.parse(ev.target.result);
-          const cand = p.state || p;
-          if (!validateSchema(cand)) { showToast('Archivo JSON no válido'); return; }
-          state = cand; persist(); renderAll(); showToast('Backup importado');
-        } catch { showToast('Error al leer JSON'); }
-      };
-      r.readAsText(f); e.target.value = '';
-    }
-    function confirmReset() { state = getDefaultState(); persist(); closeModal('resetModal'); renderAll(); showToast('Itinerario restaurado'); }
-
-    async function runDiagnostics() {
-      const out = document.getElementById('diagOutput');
-      out.textContent = 'Comprobando...';
-      const rows = [];
-      try { await idbPut('tickets', { id: '__t' }); await idbDelete('tickets', '__t'); rows.push('✓ IndexedDB operativo'); } catch { rows.push('✗ Error IndexedDB'); }
-      rows.push(('geolocation' in navigator) ? `✓ Geolocation API (HTTPS: ${location.protocol === 'https:' ? 'Sí' : 'No'})` : '✗ Sin GPS');
-      rows.push(('speechSynthesis' in window) ? `✓ Web Speech API (${speechSynthesis.getVoices().length} voces)` : '✗ Sin Web Speech');
-      rows.push(!escapeHtml('<img onerror=1>').includes('<img') ? '✓ Sanitizador anti-XSS activo' : '✗ Fallo XSS');
-      const pwa = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-      rows.push(pwa ? '✓ Modo PWA instalado' : '• Abierto en navegador (usa Compartir → Añadir a pantalla de inicio)');
-      out.innerHTML = rows.map(r => `<div class="font-medium">${escapeHtml(r)}</div>`).join('');
-    }
-
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); lucide.createIcons(); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
+<!-- ... existing code ... -->
     // =========================================================================
     // 11. BOOTSTRAP
     // =========================================================================
@@ -1901,6 +647,12 @@
       initPwa();
       applyTheme();
       initMap();
+      if ('speechSynthesis' in window) {
+        loadAndRankVoices();
+        speechSynthesis.onvoiceschanged = loadAndRankVoices;
+        setTimeout(loadAndRankVoices, 500);
+        setTimeout(loadAndRankVoices, 1500);
+      }
       await loadMedia();
       selectMoreSub('extras');
       renderAll();
