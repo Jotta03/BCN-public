@@ -1,664 +1,859 @@
-<!-- ... existing code ... -->
-  <!-- ==================== TOP iOS HEADER ==================== -->
-  <header class="sticky top-0 z-30 bg-white/85 dark:bg-[#1C1C1E]/85 ios-glass border-b border-black/[0.08] dark:border-white/[0.08] pt-safe">
-    <div class="max-w-3xl mx-auto px-4 pb-2.5 space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <img id="headerAppIcon" src="" alt="BCN Guía" class="w-8 h-8 rounded-[9px] shadow-sm border border-black/10 dark:border-white/15 shrink-0" />
-          <div class="min-w-0">
-            <h1 class="text-[17px] font-bold tracking-tight truncate">BCN & Montserrat</h1>
-            <p id="headerSubtitle" class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] truncate">Lunes 7 dic · Ruta 100 % Gratis</p>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BCN Navidad" />
+  <meta name="theme-color" id="metaThemeColor" content="#0b132b" />
+  <title>BCN & Montserrat · Guía Inteligente</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --surface-2: #f8f9fc;
+      --surface-glass: rgba(255, 255, 255, 0.86);
+      --text: #111827;
+      --text-2: #6b7280;
+      --border: rgba(17, 24, 39, 0.09);
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --gold: #d97706;
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.13);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.14);
+      --cyan: #0891b2;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --nav-h: 64px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0a0c12;
+      --surface: #151924;
+      --surface-2: #1d2333;
+      --surface-glass: rgba(21, 25, 36, 0.88);
+      --text: #f3f4f6;
+      --text-2: #9ca3af;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #3898ff;
+      --accent-soft: rgba(56, 152, 255, 0.18);
+      --gold: #f59e0b;
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.18);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --cyan: #22d3ee;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex; flex-direction: column; width: 100%; height: 100%;
+      padding-top: var(--safe-top);
+    }
+
+    /* Header */
+    .topbar {
+      flex-shrink: 0; z-index: 40;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px 10px;
+    }
+    .topbar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+    }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .gps-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 34px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 600;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .gps-pill.active { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .gps-pill.sim { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    .gps-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-2); }
+    .gps-pill.active .gps-dot { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .gps-pill.sim .gps-dot { background: var(--amber); }
+
+    .day-bar {
+      display: flex; align-items: center; gap: 8px; margin-top: 9px;
+    }
+    .seg-control {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex: 1;
+      background: var(--surface-2); padding: 3px; border-radius: 11px; border: 1px solid var(--border);
+    }
+    .seg-btn {
+      border: 0; background: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 600;
+      padding: 7px 4px; border-radius: 8px; cursor: pointer; transition: 0.15s;
+    }
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .progress-chip {
+      font-size: 12px; font-weight: 700; color: var(--accent); min-width: 44px; text-align: right;
+    }
+    .progress-track {
+      height: 3px; background: var(--border); border-radius: 99px; margin-top: 8px; overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.25s ease; }
+
+    /* Main Views */
+    .main-area {
+      flex: 1; position: relative; overflow: hidden; min-height: 0;
+    }
+    .view {
+      position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px calc(var(--nav-h) + var(--safe-bottom) + 74px);
+      display: none;
+    }
+    .view.active { display: block; }
+    .view.map-view { padding: 0; overflow: hidden; }
+
+    /* Alerts & Banners */
+    .banner {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 11px 12px; border-radius: 13px; margin-bottom: 10px; font-size: 13px; line-height: 1.38;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .banner.warn { background: var(--amber-soft); border-color: rgba(217,119,6,0.28); }
+    .banner.info { background: var(--accent-soft); border-color: rgba(0,122,255,0.25); }
+    .banner.ok { background: var(--green-soft); border-color: rgba(22,163,74,0.28); }
+    .banner-body { flex: 1; min-width: 0; }
+    .banner-title { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+    .banner-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+
+    /* Action Toolbar */
+    .toolbar {
+      display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .toolbar::-webkit-scrollbar { display: none; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 38px; padding: 0 13px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); opacity: 0.88; }
+    .btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+    .btn.soft { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .btn.ok { background: var(--green); color: #fff; border-color: transparent; }
+    .btn.danger { background: var(--red-soft); color: var(--red); border-color: transparent; }
+    .btn.sm { min-height: 32px; padding: 0 10px; font-size: 12px; border-radius: 9px; }
+
+    /* Stop Cards */
+    .stop-list { display: flex; flex-direction: column; gap: 9px; }
+    .leg-connector {
+      display: flex; align-items: center; gap: 8px; padding: 0 10px 2px 20px;
+      font-size: 11.5px; color: var(--text-2);
+    }
+    .leg-line { width: 2px; height: 14px; background: var(--border); border-radius: 2px; }
+
+    .stop-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04); transition: border-color 0.15s, opacity 0.15s;
+      position: relative;
+    }
+    .stop-card.next-stop { border-color: var(--accent); box-shadow: 0 4px 16px var(--accent-soft); }
+    .stop-card.done { opacity: 0.68; }
+    .stop-card.dragging { opacity: 0.92; box-shadow: var(--shadow); z-index: 50; border-color: var(--accent); }
+
+    .stop-main {
+      display: flex; align-items: center; gap: 10px; padding: 11px 10px 11px 10px;
+    }
+    .check-btn {
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid var(--border); background: transparent; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+      cursor: pointer;
+    }
+    .stop-card.done .check-btn { background: var(--green); border-color: var(--green); }
+    .stop-card.next-stop:not(.done) .check-btn { border-color: var(--accent); }
+
+    .stop-info { flex: 1; min-width: 0; cursor: pointer; }
+    .stop-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .stop-idx {
+      font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px;
+      background: var(--surface-2); color: var(--text-2);
+    }
+    .stop-card.next-stop .stop-idx { background: var(--accent); color: #fff; }
+    .stop-time { font-size: 12px; font-weight: 700; color: var(--accent); }
+    .tag {
+      font-size: 10.5px; font-weight: 600; padding: 2px 6px; border-radius: 6px;
+      background: var(--surface-2); color: var(--text-2);
+    }
+    .tag.free { background: var(--green-soft); color: var(--green); }
+    .tag.lock { background: var(--amber-soft); color: var(--amber); }
+    .tag.audio { background: var(--accent-soft); color: var(--accent); }
+
+    .stop-title {
+      font-size: 15px; font-weight: 700; margin-top: 3px; line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .stop-card.done .stop-title { text-decoration: line-through; }
+    .stop-meta {
+      font-size: 12px; color: var(--text-2); margin-top: 3px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
+    .drag-handle {
+      width: 34px; height: 44px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-2); cursor: grab; touch-action: none; user-select: none;
+      font-size: 18px; border-radius: 10px;
+    }
+    .drag-handle:active { background: var(--surface-2); cursor: grabbing; }
+
+    .stop-details {
+      display: none; padding: 0 12px 12px; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--text-2); line-height: 1.45;
+    }
+    .stop-card.expanded .stop-details { display: block; }
+    .detail-block { margin-top: 10px; }
+    .detail-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); margin-bottom: 3px; }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+    /* Map View */
+    #map { width: 100%; height: 100%; background: #d6e4f0; }
+    .map-fabs {
+      position: absolute; right: 12px; top: 12px; z-index: 500;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .fab {
+      width: 44px; height: 44px; border-radius: 13px; border: 1px solid var(--border);
+      background: var(--surface-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      color: var(--text); font-size: 18px; display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow); cursor: pointer;
+    }
+    .fab.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .fab.sim-on { background: var(--amber); color: #fff; border-color: transparent; }
+
+    .map-badge {
+      position: absolute; left: 12px; top: 12px; z-index: 500;
+      background: var(--surface-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 11px; padding: 7px 10px;
+      font-size: 11.5px; font-weight: 600; max-width: calc(100% - 82px);
+      box-shadow: var(--shadow);
+    }
+
+    /* Bottom Sheet */
+    .bottom-sheet {
+      position: absolute; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-bottom));
+      z-index: 550; background: var(--surface-glass);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border); border-radius: 20px 20px 0 0;
+      box-shadow: 0 -8px 28px rgba(0,0,0,0.18);
+      transition: max-height 0.25s ease;
+      max-height: 158px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .bottom-sheet.expanded { max-height: 62%; }
+    .sheet-grab {
+      padding: 8px 0 4px; display: flex; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .sheet-bar { width: 38px; height: 4px; border-radius: 99px; background: var(--border); }
+    .sheet-content { padding: 4px 15px 14px; overflow-y: auto; }
+    .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .sheet-title { font-size: 16px; font-weight: 700; line-height: 1.25; }
+    .sheet-sub { font-size: 12.5px; color: var(--text-2); margin-top: 3px; }
+
+    /* Audio Tab & Mini Player */
+    .mini-player {
+      position: fixed; left: 12px; right: 12px;
+      bottom: calc(var(--nav-h) + var(--safe-bottom) + 8px);
+      z-index: 700; background: var(--surface); border: 1px solid var(--accent);
+      border-radius: 15px; padding: 9px 12px; box-shadow: var(--shadow);
+      display: none; align-items: center; gap: 10px;
+    }
+    .mini-player.visible { display: flex; }
+    .mp-info { flex: 1; min-width: 0; }
+    .mp-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mp-status { font-size: 11px; color: var(--accent); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
+    .card-sub { font-size: 12.5px; color: var(--text-2); margin: 0 0 10px; line-height: 1.4; }
+
+    .transcript-box {
+      background: var(--surface-2); border-radius: 12px; padding: 11px; margin-top: 10px;
+      font-size: 13.5px; line-height: 1.55; max-height: 220px; overflow-y: auto;
+    }
+    .t-sent { transition: background 0.15s, color 0.15s; border-radius: 4px; padding: 1px 2px; }
+    .t-sent.speaking { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .audio-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 0; border-bottom: 1px solid var(--border);
+    }
+    .audio-item:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    /* Sub-tabs inside Más */
+    .pill-tabs {
+      display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pill-tabs::-webkit-scrollbar { display: none; }
+    .pill-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+      border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .pill-tab.active { background: var(--accent); color: #fff; border-color: transparent; }
+
+    /* Forms & Inputs */
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 4px; }
+    .input, select, textarea {
+      width: 100%; min-height: 40px; padding: 8px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-family: inherit; font-size: 14px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Gallery & QR */
+    .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .photo-card {
+      background: var(--surface-2); border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .photo-card img { width: 100%; height: 120px; object-fit: cover; display: block; cursor: pointer; }
+    .photo-cap { padding: 7px 8px; font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+
+    /* Diagnostics */
+    .diag-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .diag-row:last-child { border-bottom: 0; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge.ok { background: var(--green-soft); color: var(--green); }
+    .badge.warn { background: var(--amber-soft); color: var(--amber); }
+    .badge.err { background: var(--red-soft); color: var(--red); }
+
+    /* Bottom Navigation (4 tabs) */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 800;
+      height: calc(var(--nav-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--text-2);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-ico { font-size: 20px; line-height: 1; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 950; background: rgba(0,0,0,0.6);
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 12px; padding-bottom: calc(12px + var(--safe-bottom));
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto;
+      background: var(--surface); border-radius: 20px; padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .qr-fullscreen {
+      position: fixed; inset: 0; z-index: 1000; background: #ffffff; color: #111;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .qr-fullscreen.open { display: flex; }
+    .qr-fullscreen img { max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 12px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: calc(var(--safe-top) + 12px); left: 50%; transform: translateX(-50%);
+      z-index: 1100; background: #111827; color: #fff; padding: 10px 15px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; box-shadow: var(--shadow);
+      display: none; align-items: center; gap: 8px; max-width: 90%;
+    }
+    .toast.show { display: flex; }
+
+    /* Custom Leaflet Markers */
+    .pin {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #1f2937; color: #fff; border: 2.5px solid #fff;
+      font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    }
+    .pin.next { background: #007aff; transform: scale(1.14); }
+    .pin.done { background: #16a34a; opacity: 0.85; }
+    .pin.lock { border-color: #f59e0b; }
+    .pin.home { background: #b91c1c; font-size: 13px; }
+    .pin.transit { background: #6d28d9; width: 26px; height: 26px; font-size: 10px; }
+    .user-dot {
+      width: 18px; height: 18px; border-radius: 50%; background: #007aff;
+      border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(0,122,255,0.28);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <img id="headerIcon" class="brand-icon" alt="BCN Navidad" />
+          <div style="min-width:0">
+            <div class="brand-title">BCN & Montserrat</div>
+            <div class="brand-sub" id="headerSub">Lun 7 · Ruta 100 % gratis · Base Sant Adrià</div>
           </div>
         </div>
-        <!-- Discreet GPS Eco Pill -->
-        <button onclick="cycleGpsMode()" id="gpsPillBtn" class="min-h-[34px] px-3 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.1] text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition shrink-0">
-          <span id="gpsDot" class="w-2 h-2 rounded-full bg-ok"></span>
+        <button id="gpsPill" class="gps-pill" aria-label="Cambiar modo GPS">
+          <span class="gps-dot"></span>
           <span id="gpsPillText">GPS: Eco</span>
         </button>
       </div>
-<!-- ... existing code ... -->
-    <!-- ==================== TAB 3: AUDIOGUÍA ==================== -->
-    <section id="tab-audio" class="hidden px-4 py-4 space-y-4 pb-page">
-      <!-- Proximity Radar Toggle Card -->
-      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3">
-        <div>
-          <h2 class="text-[15px] font-bold">Radar de Audio por Proximidad</h2>
-          <p class="text-xs text-[#6E6E73] dark:text-[#8E8E93] mt-0.5">Avisa al pasar a &lt;150 m de monumentos y puntos de interés.</p>
+      <div class="day-bar">
+        <div class="seg-control" role="tablist">
+          <button class="seg-btn" data-day="dom6">Dom 6 ✓</button>
+          <button class="seg-btn active" data-day="lun7">Lun 7</button>
+          <button class="seg-btn" data-day="mar8">Mar 8</button>
         </div>
-        <label class="relative inline-flex items-center cursor-pointer shrink-0">
-          <input type="checkbox" id="radarToggle" onchange="toggleAudioRadar(this.checked)" class="sr-only peer" />
-          <div class="w-11 h-6 bg-black/15 dark:bg-white/20 rounded-full peer peer-checked:bg-ok after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
-        </label>
+        <div class="progress-chip" id="progressText">0/8</div>
       </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </header>
 
-      <!-- Smart Spanish Voice Selector & Natural Speech Controls -->
-      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 class="text-[14px] font-bold">Voz de la Audioguía</h3>
-            <p class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">Lectura frase a frase con pausas naturales (sin cortes en iOS).</p>
+    <!-- MAIN -->
+    <main class="main-area">
+      <!-- TAB 1: RUTA -->
+      <section id="view-ruta" class="view active">
+        <div id="alertsBox"></div>
+        <div class="toolbar">
+          <button class="btn soft" id="btnOptimize">✨ Optimizar desde mi GPS</button>
+          <button class="btn" id="btnAddStop">+ Añadir parada</button>
+          <button class="btn" id="btnOpenMap">🗺️ Ver en mapa</button>
+        </div>
+        <div id="stopList" class="stop-list"></div>
+      </section>
+
+      <!-- TAB 2: MAPA -->
+      <section id="view-mapa" class="view map-view">
+        <div id="map"></div>
+        <div class="map-badge" id="mapStatusBadge">Calculando ruta real...</div>
+        <div class="map-fabs">
+          <button class="fab" id="fabCenterGps" title="Centrar en mi ubicación">📍</button>
+          <button class="fab" id="fabFitRoute" title="Encuadrar ruta del día">⤢</button>
+          <button class="fab" id="fabLayer" title="Cambiar capa del mapa">🗺️</button>
+          <button class="fab active" id="fabTransit" title="Mostrar/ocultar base y estaciones">🚆</button>
+          <button class="fab" id="fabSim" title="Simular ubicación tocando el mapa">🎯</button>
+        </div>
+        <div class="bottom-sheet" id="mapSheet">
+          <div class="sheet-grab" id="sheetGrab"><div class="sheet-bar"></div></div>
+          <div class="sheet-content" id="sheetContent"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AUDIOGUÍA -->
+      <section id="view-audio" class="view">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <h2 class="card-title" style="margin:0;">🎧 Audioguía Inteligente</h2>
+            <span class="tag audio" id="radarStateTag">Radar 150 m: ON</span>
           </div>
-          <span id="voiceQualityBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent/10 text-accent shrink-0">Estándar</span>
-        </div>
-        <div class="flex gap-2">
-          <select id="voiceSelect" onchange="selectVoiceByUri(this.value)" class="flex-1 min-h-[42px] px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-xs font-semibold truncate"></select>
-          <button onclick="testSelectedVoice()" class="min-h-[42px] px-3.5 rounded-xl bg-accent text-white text-xs font-bold shrink-0 active:scale-95">Probar voz</button>
-        </div>
-        <div class="flex items-center justify-between pt-1">
-          <label class="flex items-center gap-2 text-xs font-medium text-[#6E6E73] dark:text-[#AEAEB2] cursor-pointer">
-            <input type="checkbox" id="chimeToggle" onchange="toggleAudioChime(this.checked)" class="w-4 h-4 rounded text-accent" />
-            Tono suave al iniciar audio
-          </label>
-          <span class="text-[11px] font-semibold text-accent" id="voiceRateLabel">0.95x</span>
-        </div>
-        <!-- Discreet iOS Enhanced Voice Tip -->
-        <div class="p-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.05] text-[11px] text-[#6E6E73] dark:text-[#AEAEB2] leading-relaxed">
-          <strong class="text-[#1D1D1F] dark:text-white">Consejo iPhone (voz ultra-natural gratis):</strong> Ve a <em>Ajustes → Accesibilidad → Contenido leído → Voces → Español</em> y descarga <strong>Mónica (Mejorada)</strong> o <strong>Jorge (Mejorado)</strong>. La app la elegirá automáticamente.
-        </div>
-      </div>
-
-      <!-- Audio Catalog -->
-      <div id="audioCatalog" class="space-y-2.5"></div>
-    </section>
-
-    <!-- ==================== TAB 4: MÁS (COMIDA/EXTRAS, QR, GASTOS, FOTOS, INSTALAR iOS, AJUSTES) ==================== -->
-    <section id="tab-mas" class="hidden px-4 py-4 space-y-4 pb-page">
-      <!-- Subtabs Bar -->
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        <button onclick="selectMoreSub('extras')" id="moreBtn-extras" class="px-3.5 py-2 rounded-full text-xs font-semibold shrink-0 transition">Comida y Extras</button>
-        <button onclick="selectMoreSub('gastos')" id="moreBtn-gastos" class="px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition">Gastos</button>
-        <button onclick="selectMoreSub('fotos')" id="moreBtn-fotos" class="px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition">Fotos</button>
-        <button onclick="selectMoreSub('instalar')" id="moreBtn-instalar" class="px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition">Instalar iOS</button>
-        <button onclick="selectMoreSub('tickets')" id="moreBtn-tickets" class="px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition">Billetes QR</button>
-        <button onclick="selectMoreSub('ajustes')" id="moreBtn-ajustes" class="px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition">Ajustes</button>
-      </div>
-
-      <!-- Subpanel: Comida y Extras (1-tap add to Monday) -->
-      <div id="morePanel-extras" class="space-y-4">
-        <div class="space-y-2">
-          <h3 class="text-[13px] font-bold uppercase tracking-wider text-[#6E6E73] dark:text-[#8E8E93] px-1">Extras Gratuitos (Lunes 7)</h3>
-          <div id="extrasPlacesList" class="space-y-2"></div>
-        </div>
-        <div class="space-y-2">
-          <h3 class="text-[13px] font-bold uppercase tracking-wider text-[#6E6E73] dark:text-[#8E8E93] px-1">Comida y Meriendas (abierto lunes)</h3>
-          <div id="extrasFoodList" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <!-- Subpanel: Instalar en iOS con vista previa del nuevo icono -->
-      <div id="morePanel-instalar" class="hidden space-y-3.5">
-        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-5 border border-black/[0.06] dark:border-white/[0.08] flex flex-col items-center text-center space-y-3">
-          <img id="previewAppIcon" src="" alt="Icono BCN Guía" class="w-24 h-24 rounded-[22px] shadow-xl border border-black/10 dark:border-white/15" />
-          <div>
-            <h3 class="text-[16px] font-bold">BCN & Montserrat · Guía</h3>
-            <p class="text-xs text-[#6E6E73] dark:text-[#8E8E93] mt-0.5">Icono HD (180×180 & 512×512) · Silueta Sagrada Família + Estrella de 12 puntas</p>
+          <p class="card-sub" style="margin-top:6px;">
+            Lee frase a frase con pausas naturales y resalta el texto en vivo. Si activas el GPS, te avisa al pasar a menos de 150 m de cada punto.
+          </p>
+          <div class="row-2">
+            <div class="field">
+              <label for="voiceSelect">Voz en español</label>
+              <select id="voiceSelect"></select>
+            </div>
+            <div class="field">
+              <label for="rateSelect">Velocidad</label>
+              <select id="rateSelect">
+                <option value="0.88">0.88× (Pausada)</option>
+                <option value="0.98" selected>0.98× (Natural)</option>
+                <option value="1.12">1.12× (Ágil)</option>
+                <option value="1.25">1.25× (Rápida)</option>
+              </select>
+            </div>
           </div>
-          <div id="pwaStatusBadge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-accent/10 text-accent"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button class="btn soft sm" id="btnTestVoice">▶ Probar voz</button>
+            <button class="btn sm" id="btnToggleRadar">📡 Radar proximidad</button>
+            <button class="btn sm" id="btnToggleChime">🔔 Tono inicio: ON</button>
+          </div>
+          <div class="banner info" style="margin-top:10px;margin-bottom:0;">
+            <div class="banner-body">
+              <div class="banner-title">Truco iPhone para voz de estudio gratis</div>
+              En tu iPhone ve a <b>Ajustes → Accesibilidad → Contenido leído → Voces → Español (España)</b> y descarga <b>Mónica (Mejorada)</b> o <b>Jorge (Mejorada)</b>. Al reabrir la app se selecciona automáticamente.
+            </div>
+          </div>
         </div>
-        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] space-y-2.5 text-xs text-[#6E6E73] dark:text-[#AEAEB2]">
-          <div class="font-bold text-[#1D1D1F] dark:text-white text-[13px]">Cómo instalarla en tu iPhone</div>
-          <p>1. Abre esta URL HTTPS en <strong>Safari</strong> (no Chrome ni Opera).</p>
-          <p>2. Toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba).</p>
-          <p>3. Selecciona <strong>«Añadir a la pantalla de inicio»</strong> y pulsa <strong>Añadir</strong>.</p>
-          <p>4. Si ya tenías una versión anterior instalada, bórrala primero y añádela de nuevo para ver el nuevo icono.</p>
+
+        <div class="card" id="activeAudioCard" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong id="activeAudioTitle" style="font-size:15px;"></strong>
+            <div style="display:flex;gap:6px;">
+              <button class="btn primary sm" id="btnPlayPauseMain">⏸ Pausar</button>
+              <button class="btn sm" id="btnStopMain">■</button>
+            </div>
+          </div>
+          <div class="transcript-box" id="transcriptBox"></div>
         </div>
+
+        <div class="card">
+          <h3 class="card-title">Guiones disponibles</h3>
+          <div id="audioCatalog"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MÁS -->
+      <section id="view-mas" class="view">
+        <div class="pill-tabs" id="masTabs">
+          <button class="pill-tab active" data-sub="extras">🍽️ Comida & Extras</button>
+          <button class="pill-tab" data-sub="gastos">💶 Gastos</button>
+          <button class="pill-tab" data-sub="boveda">🎟️ QR & Fotos</button>
+          <button class="pill-tab" data-sub="ajustes">⚙️ Ajustes & iOS</button>
+        </div>
+
+        <!-- Sub: Comida y Extras -->
+        <div id="sub-extras" class="sub-pane">
+          <div class="card">
+            <h3 class="card-title">🍽️ Comer bien hoy lunes (abiertos)</h3>
+            <p class="card-sub">Pulsa «Añadir a hoy» para insertarlo directamente en tu ruta y recalcular el mapa.</p>
+            <div id="foodList"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">✨ Extras 100 % gratis (sin entrada)</h3>
+            <p class="card-sub">Si os sobra tiempo hoy lunes, añadid cualquiera a un toque.</p>
+            <div id="freeExtrasList"></div>
+          </div>
+        </div>
+
+        <!-- Sub: Gastos -->
+        <div id="sub-gastos" class="sub-pane" style="display:none;">
+          <div class="card" id="expenseSummary"></div>
+          <div class="card">
+            <h3 class="card-title">Añadir gasto</h3>
+            <div class="field"><label>Concepto</label><input class="input" id="expTitle" placeholder="Ej. Comida en Gràcia / T-familiar" /></div>
+            <div class="row-2">
+              <div class="field"><label>Importe (€)</label><input class="input" id="expAmount" type="number" step="0.01" min="0" placeholder="0.00" /></div>
+              <div class="field"><label>Categoría</label>
+                <select id="expCat">
+                  <option value="Comida">Comida</option>
+                  <option value="Transporte">Transporte</option>
+                  <option value="Parking">Parking</option>
+                  <option value="Compras">Compras</option>
+                  <option value="Entradas">Entradas</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label>Pagado por</label>
+              <select id="expPayer">
+                <option value="A">Persona A</option>
+                <option value="B">Persona B</option>
+                <option value="split">A medias (50/50)</option>
+              </select>
+            </div>
+            <button class="btn primary" id="btnAddExp" style="width:100%;">Guardar gasto</button>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Movimientos</h3>
+            <div id="expenseList"></div>
+          </div>
+        </div>
+
+        <!-- Sub: Bóveda QR y Fotos -->
+        <div id="sub-boveda" class="sub-pane" style="display:none;">
+          <div class="card">
+            <h3 class="card-title">🎟️ Bóveda de Billetes / QR (IndexedDB)</h3>
+            <p class="card-sub">Guarda capturas de T-mobilitat, reservas o parking para abrirlas a pantalla completa sin buscar en WhatsApp.</p>
+            <div class="row-2" style="margin-bottom:8px;">
+              <input class="input" id="qrLabel" placeholder="Nombre (ej. Parking Montserrat)" />
+              <label class="btn primary" style="cursor:pointer;">+ Subir QR<input type="file" id="qrInput" accept="image/*" hidden /></label>
+            </div>
+            <div id="qrList" class="photo-grid"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">📸 Álbum del viaje (sin EXIF)</h3>
+            <p class="card-sub">Las fotos se recomprimen a 1400 px eliminando metadatos privados y se guardan en IndexedDB.</p>
+            <div class="row-2" style="margin-bottom:8px;">
+              <input class="input" id="photoLabel" placeholder="Pie de foto (opcional)" />
+              <label class="btn soft" style="cursor:pointer;">+ Subir foto<input type="file" id="photoInput" accept="image/*" hidden /></label>
+            </div>
+            <div id="photoList" class="photo-grid"></div>
+          </div>
+        </div>
+
+        <!-- Sub: Ajustes -->
+        <div id="sub-ajustes" class="sub-pane" style="display:none;">
+          <div class="card">
+            <h3 class="card-title">Apariencia y GPS</h3>
+            <div class="row-2">
+              <div class="field">
+                <label>Tema</label>
+                <select id="themeSelect">
+                  <option value="auto">Automático (iOS)</option>
+                  <option value="light">Claro</option>
+                  <option value="dark">Oscuro</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Modo GPS (batería)</label>
+                <select id="gpsModeSelect">
+                  <option value="eco">Eco (cada 60 s)</option>
+                  <option value="precise">Preciso (tiempo real)</option>
+                  <option value="manual">Pausado / Manual</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img id="previewIcon" style="width:56px;height:56px;border-radius:14px;box-shadow:var(--shadow);" alt="Icono iOS" />
+              <div>
+                <h3 class="card-title" style="margin:0;">📲 Instalar en iPhone</h3>
+                <p class="card-sub" style="margin:3px 0 0;">Abre la URL en <b>Safari → Compartir → Añadir a la pantalla de inicio</b>. Si el GPS no responde: <i>Ajustes → Privacidad → Localización → Sitios web de Safari → Al usar la app</i>.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Copia de seguridad (JSON)</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn" id="btnExport">⬇ Exportar JSON</button>
+              <label class="btn" style="cursor:pointer;">⬆ Importar JSON<input type="file" id="importInput" accept="application/json" hidden /></label>
+              <button class="btn danger" id="btnReset">↺ Restaurar itinerario</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h3 class="card-title" style="margin:0;">🩺 Autodiagnóstico real</h3>
+              <button class="btn soft sm" id="btnRunDiag">Ejecutar</button>
+            </div>
+            <div id="diagResults"><span class="card-sub">Pulsa «Ejecutar» para verificar almacenamiento, GPS, tiles, OSRM y seguridad.</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FLOATING AUDIO MINI PLAYER -->
+    <div id="miniPlayer" class="mini-player">
+      <div class="mp-info">
+        <div class="mp-title" id="mpTitle">Audioguía</div>
+        <div class="mp-status" id="mpStatus">Reproduciendo...</div>
       </div>
-<!-- ... existing code ... -->
-        <button onclick="cycleAudioRate()" id="mpRateBtn" class="px-2 py-1 rounded-lg bg-white/15 text-[11px] font-bold shrink-0">0.95x</button>
-        <button onclick="toggleTranscript()" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0" aria-label="Transcripción">
-          <i data-lucide="file-text" class="w-4 h-4"></i>
-        </button>
-        <button onclick="stopAudio()" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0" aria-label="Detener">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+      <button class="btn primary sm" id="mpToggle">⏸</button>
+      <button class="btn sm" id="mpStop">✕</button>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-btn active" data-tab="ruta"><span class="nav-ico">🧭</span><span>Ruta</span></button>
+      <button class="nav-btn" data-tab="mapa"><span class="nav-ico">🗺️</span><span>Mapa</span></button>
+      <button class="nav-btn" data-tab="audio"><span class="nav-ico">🎧</span><span>Audioguía</span></button>
+      <button class="nav-btn" data-tab="mas"><span class="nav-ico">✨</span><span>Más</span></button>
+    </nav>
+  </div>
+
+  <!-- MODAL ADD/EDIT STOP -->
+  <div id="stopModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle" style="margin:0;font-size:17px;">Añadir parada</h3>
+        <button class="btn sm" id="btnCloseModal">Cerrar</button>
       </div>
-      <div id="mpTranscriptBox" class="hidden max-h-40 overflow-y-auto text-[12px] leading-relaxed text-white/80 pt-2 border-t border-white/10 space-y-1.5"></div>
+      <input type="hidden" id="editStopId" />
+      <div class="field">
+        <label>Buscar lugar (OpenStreetMap gratuito)</label>
+        <div style="display:flex;gap:6px;">
+          <input class="input" id="geoSearchInput" placeholder="Ej. Mercat de la Boqueria, Barcelona" />
+          <button class="btn soft" id="btnGeoSearch">Buscar</button>
+        </div>
+        <div id="geoResults" style="margin-top:6px;"></div>
+      </div>
+      <div class="field"><label>Nombre *</label><input class="input" id="fTitle" required /></div>
+      <div class="row-2">
+        <div class="field"><label>Hora</label><input class="input" id="fTime" placeholder="16:00" /></div>
+        <div class="field"><label>Coste aprox. (2 pers.)</label><input class="input" id="fCost" placeholder="Gratis" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>Latitud</label><input class="input" id="fLat" type="number" step="0.00001" /></div>
+        <div class="field"><label>Longitud</label><input class="input" id="fLng" type="number" step="0.00001" /></div>
+      </div>
+      <div class="field"><label>Notas / consejo</label><textarea class="input" id="fNotes" rows="2"></textarea></div>
+      <div class="field" style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" id="fLocked" style="width:20px;height:20px;" />
+        <label for="fLocked" style="margin:0;">Bloquear hora (no mover al optimizar ruta)</label>
+      </div>
+      <button class="btn primary" id="btnSaveStop" style="width:100%;">Guardar parada</button>
     </div>
   </div>
-<!-- ... existing code ... -->
-    // =========================================================================
-    // 2. FLAGSHIP iOS APP ICON (180x180 & 512x512 PNG) & MANIFEST
-    // =========================================================================
-    function drawFlagshipIcon(size) {
-      const c = document.createElement('canvas');
-      c.width = size; c.height = size;
-      const ctx = c.getContext('2d');
-      const s = size / 512;
 
-      // 1. Deep Mediterranean midnight blue -> indigo gradient
-      const bg = ctx.createLinearGradient(0, 0, size * 0.25, size);
-      bg.addColorStop(0, '#071426');
-      bg.addColorStop(0.55, '#12294D');
-      bg.addColorStop(1, '#1E3466');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, size, size);
+  <!-- FULLSCREEN QR / PHOTO VIEWER -->
+  <div id="qrFullscreen" class="qr-fullscreen">
+    <h3 id="qrFsTitle" style="margin:0 0 12px;text-align:center;"></h3>
+    <img id="qrFsImg" alt="Vista ampliada" />
+    <button class="btn primary" id="btnCloseQrFs" style="margin-top:16px;min-width:160px;">Cerrar</button>
+  </div>
 
-      // 2. Warm golden radial aura behind the 12-point star
-      const aura = ctx.createRadialGradient(256 * s, 146 * s, 8 * s, 256 * s, 146 * s, 195 * s);
-      aura.addColorStop(0, 'rgba(255, 214, 102, 0.55)');
-      aura.addColorStop(0.42, 'rgba(255, 179, 64, 0.18)');
-      aura.addColorStop(1, 'rgba(255, 179, 64, 0)');
-      ctx.fillStyle = aura;
-      ctx.fillRect(0, 0, size, size);
+  <div id="toast" class="toast"></div>
 
-      // 3. Subtle top specular sheen (Apple glass depth)
-      const sheen = ctx.createLinearGradient(0, 0, 0, size * 0.42);
-      sheen.addColorStop(0, 'rgba(255, 255, 255, 0.13)');
-      sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.fillStyle = sheen;
-      ctx.fillRect(0, 0, size, size * 0.42);
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    (() => {
+      'use strict';
 
-      // 4. Clean geometric Sagrada Família towers silhouette
-      const drawTower = (cx, topY, baseW, topW, fill) => {
-        ctx.beginPath();
-        ctx.moveTo((cx - baseW / 2) * s, 512 * s);
-        ctx.quadraticCurveTo((cx - baseW * 0.38) * s, (topY + 125) * s, (cx - topW / 2) * s, topY * s);
-        ctx.quadraticCurveTo(cx * s, (topY - 22) * s, (cx + topW / 2) * s, topY * s);
-        ctx.quadraticCurveTo((cx + baseW * 0.38) * s, (topY + 125) * s, (cx + baseW / 2) * s, 512 * s);
-        ctx.closePath();
-        ctx.fillStyle = fill;
-        ctx.fill();
+      /* ================= SECURITY HELPERS ================= */
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+
+      const safeUrl = (u) => {
+        try {
+          const parsed = new URL(String(u));
+          return ['https:', 'http:', 'maps:'].includes(parsed.protocol) ? parsed.href : '#';
+        } catch { return '#'; }
       };
 
-      const sideGrad = ctx.createLinearGradient(0, 220 * s, 0, 512 * s);
-      sideGrad.addColorStop(0, 'rgba(218, 232, 255, 0.32)');
-      sideGrad.addColorStop(1, 'rgba(10, 22, 46, 0.92)');
-      drawTower(138, 255, 86, 18, sideGrad);
-      drawTower(374, 255, 86, 18, sideGrad);
+      /* ================= CONSTANTS & DEFAULT DATA ================= */
+      const STORAGE_KEY = 'bcn_navidad_pro_v4';
+      const ROUTE_CACHE_KEY = 'bcn_osrm_cache_v1';
+      const DB_NAME = 'bcn_navidad_media_v4';
 
-      const midGrad = ctx.createLinearGradient(0, 200 * s, 0, 512 * s);
-      midGrad.addColorStop(0, 'rgba(235, 243, 255, 0.56)');
-      midGrad.addColorStop(1, 'rgba(13, 28, 56, 0.96)');
-      drawTower(194, 215, 96, 20, midGrad);
-      drawTower(318, 215, 96, 20, midGrad);
-
-      const centerGrad = ctx.createLinearGradient(0, 165 * s, 0, 512 * s);
-      centerGrad.addColorStop(0, '#FFFFFF');
-      centerGrad.addColorStop(0.35, '#DCE7F9');
-      centerGrad.addColorStop(1, '#1A3461');
-      drawTower(256, 184, 128, 26, centerGrad);
-
-      // Subtle vertical architectural light ribs on central tower
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-      ctx.lineWidth = 2.5 * s;
-      [-14, 0, 14].forEach(dx => {
-        ctx.beginPath();
-        ctx.moveTo((256 + dx * 0.45) * s, 212 * s);
-        ctx.lineTo((256 + dx * 1.45) * s, 490 * s);
-        ctx.stroke();
-      });
-
-      // 5. Luminous 12-pointed golden star (Estrella de la Mare de Déu)
-      const cx = 256 * s, cy = 136 * s, points = 12, outerR = 54 * s, innerR = 20 * s;
-      ctx.save();
-      ctx.shadowColor = 'rgba(255, 210, 90, 0.9)';
-      ctx.shadowBlur = 22 * s;
-      ctx.beginPath();
-      for (let i = 0; i < points * 2; i++) {
-        const r = i % 2 === 0 ? outerR : innerR;
-        const angle = (i * Math.PI) / points - Math.PI / 2;
-        const x = cx + Math.cos(angle) * r;
-        const y = cy + Math.sin(angle) * r;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      const starGrad = ctx.createRadialGradient(cx, cy, 2 * s, cx, cy, outerR);
-      starGrad.addColorStop(0, '#FFFDF0');
-      starGrad.addColorStop(0.55, '#FFD666');
-      starGrad.addColorStop(1, '#F59E0B');
-      ctx.fillStyle = starGrad;
-      ctx.fill();
-      ctx.restore();
-
-      return c.toDataURL('image/png');
-    }
-
-    function initPwa() {
-      try {
-        const png180 = drawFlagshipIcon(180);
-        const png512 = drawFlagshipIcon(512);
-        document.getElementById('appleTouchIcon').href = png180;
-        document.getElementById('faviconLink').href = png180;
-        const hIcon = document.getElementById('headerAppIcon');
-        if (hIcon) hIcon.src = png180;
-        const pIcon = document.getElementById('previewAppIcon');
-        if (pIcon) pIcon.src = png512;
-
-        const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-        const pwaBadge = document.getElementById('pwaStatusBadge');
-        if (pwaBadge) pwaBadge.textContent = isStandalone ? '✓ Instalada como App iOS' : 'Abierta en navegador · Instálala en Safari';
-
-        const mf = {
-          name: 'BCN & Montserrat · Guía Inteligente',
-          short_name: 'BCN Guía',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#071426',
-          theme_color: '#071426',
-          icons: [
-            { src: png180, sizes: '180x180', type: 'image/png' },
-            { src: png512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ]
-        };
-        document.getElementById('pwaManifest').href = URL.createObjectURL(new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' }));
-      } catch {}
-    }
-
-    // =========================================================================
-    // 3. DATA: BASE, TRANSIT, AUDIOGUIDES (100% FREE MONDAY + TUESDAY), EXTRAS
-    // =========================================================================
-    const BASE_HOME = { name: 'Alojamiento · Sant Adrià', lat: 41.42685, lng: 2.22353, address: 'C/ de la Mare de Déu del Carme, 25' };
-    const TRANSIT_HUBS = [
-      { code: 'R1', name: 'Rodalies Sant Adrià (R1)', lat: 41.42443, lng: 2.23049, desc: '11 min a pie · Directo Arc de Triomf / Pl. Catalunya' },
-      { code: 'L2', name: 'Metro Artigues | Sant Adrià (L2)', lat: 41.43347, lng: 2.21708, desc: '15 min a pie · Directo Sagrada Família y Passeig de Gràcia' },
-      { code: 'T4', name: 'Tram Encants de Sant Adrià (T4)', lat: 41.43042, lng: 2.22278, desc: '7 min a pie · Directo a Verdaguer' }
-    ];
-
-    const DAY_INFO = {
-      1: { label: 'Domingo 6 dic · Completado', osrm: 'foot' },
-      2: { label: 'Lunes 7 dic · Ruta 100 % Gratis', osrm: 'foot' },
-      3: { label: 'Martes 8 dic · Montserrat y Madrid', osrm: 'driving' }
-    };
-
-    const AUDIO_GUIDES = [
-      {
-        id: 'au-sf', stopId: 'd2-1', day: 2, title: 'Sagrada Família (Fachadas y Estanque)', duration: '1 min 25 s', lat: 41.4036, lng: 2.1744,
-        script: 'Estás ante la obra cumbre de Antoni Gaudí, iniciada en 1882 y todavía en construcción. Aunque hoy la recorras por fuera, rodear sus cuatro calles es un espectáculo gratuito impresionante. Empieza en la Fachada del Nacimiento, frente al estanque de la Plaça de Gaudí, donde lograrás la foto clásica con el reflejo en el agua. Esa fachada la dirigió el propio Gaudí y rebosa vida, vegetación y detalles escultóricos. Al dar la vuelta llegarás a la Fachada de la Pasión, obra de Josep Maria Subirachs, de líneas rectas y dramáticas que representan el dolor. Si miras hacia arriba verás la Torre de la Mare de Déu coronada por su estrella luminosa de doce puntas, y la torre central de Jesucristo diseñada para ser medio metro más baja que Montjuïc.'
-      },
-      {
-        id: 'au-fira', stopId: 'd2-2', day: 2, title: 'Fira de Nadal de la Sagrada Família', duration: '55 s', lat: 41.4031, lng: 2.1753,
-        script: 'La Fira de Nadal de la Sagrada Família nació en 1962 cuando varios artesanos de la Fira de Santa Llúcia se quedaron sin espacio junto a la Catedral y se trasladaron a los pies del templo de Gaudí. Aquí verás las dos tradiciones navideñas más queridas de Cataluña: el Caga Tió, el tronco sonriente con barretina al que los niños cuidan en diciembre para que haga regalos en Nochebuena, y los caganers, las figuritas del belén que simbolizan buena suerte y fertilidad.'
-      },
-      {
-        id: 'au-santpau', stopId: 'd2-3', day: 2, title: 'Avinguda de Gaudí y Recinte Modernista de Sant Pau', duration: '1 min 20 s', lat: 41.4117, lng: 2.1743,
-        script: 'Esta avenida peatonal en diagonal rompe deliberadamente la cuadrícula del Eixample para unir en línea recta visual la Sagrada Família con el Recinte Modernista de Sant Pau. Diseñado por Lluís Domènech i Montaner, este antiguo hospital es el conjunto modernista más grande de Europa y Patrimonio de la Humanidad. Con luz de día puedes admirar gratis sus pabellones de ladrillo rojo, cúpulas de cerámica y esculturas, concebidos como una ciudad-jardín porque se creía que la belleza y la luz natural ayudaban a curar a los enfermos. Bajo el recinto se esconde más de un kilómetro de túneles subterráneos.'
-      },
-      {
-        id: 'au-bunkers', stopId: 'd2-4', day: 2, title: 'Búnkers del Carmel · Turó de la Rovira', duration: '1 min 10 s', lat: 41.4191, lng: 2.1617,
-        script: 'Desde la cima del Turó de la Rovira tienes la mejor panorámica gratuita de trescientos sesenta grados de Barcelona, desde el mar Mediterráneo hasta el Tibidabo. Las plataformas de hormigón no eran búnkeres subterráneos, sino baterías antiaéreas construidas en 1937 durante la Guerra Civil para defender la ciudad de los bombardeos. Después de la guerra el lugar se transformó en el barrio de barracas de Los Cañones hasta 1992. Recuerda que en invierno el acceso cierra a las cinco y media de la tarde.'
-      },
-      {
-        id: 'au-gracia', stopId: 'd2-5', day: 2, title: 'Vila de Gràcia (Plaça del Sol y Virreina)', duration: '1 min 5 s', lat: 41.4023, lng: 2.1569,
-        script: 'La Vila de Gràcia fue un pueblo totalmente independiente de Barcelona hasta 1897, y aún conserva su alma de barrio con calles estrechas, comercios locales y plazas llenas de vida como Plaça del Sol, Plaça de la Virreina y Plaça de la Vila con su famosa torre del reloj. Es el mejor lugar del día para comer bien, tomar un vermut en una bodega clásica y escapar de los precios turísticos del centro.'
-      },
-      {
-        id: 'au-vicens', stopId: 'd2-6', day: 2, title: 'Casa Vicens y Casa de les Punxes', duration: '1 min 15 s', lat: 41.4035, lng: 2.1507,
-        script: 'En el corazón de Gràcia se esconde la Casa Vicens, el primer gran proyecto residencial de Antoni Gaudí, levantado en 1883 como casa de veraneo. Su fachada de azulejos verdes y blancos con flores de clavelón y sus aires mudéjares muestran a un Gaudí joven rompiendo todas las reglas. Bajando hacia la Diagonal te encontrarás con la Casa de les Punxes de Josep Puig i Cadafalch, un edificio modernista con forma de castillo medieval de seis torres puntiagudas inspirado en las leyendas de Sant Jordi.'
-      },
-      {
-        id: 'au-manzana', stopId: 'd2-7', day: 2, title: 'Palau Robert y Manzana de la Discordia', duration: '1 min 25 s', lat: 41.3917, lng: 2.1649,
-        script: 'Bajando por Passeig de Gràcia puedes entrar gratis a los jardines y exposiciones del Palau Robert, seguir hacia la fachada ondulada de La Pedrera de Gaudí y llegar al atardecer a la célebre Manzana de la Discordia. Aquí compitieron puerta con puerta los tres grandes arquitectos modernistas. Fíjate en la Casa Amatller de Puig i Cadafalch, cuyo vestíbulo de entrada es gratuito y alberga su chocolatería histórica, y justo al lado la Casa Batlló de Gaudí, cuyo tejado de escamas representa al dragón de Sant Jordi y que al anochecer se ilumina con un espectáculo navideño espectacular.'
-      },
-      {
-        id: 'au-luces', stopId: 'd2-8', day: 2, title: 'Luces de Navidad y Mirador Planta 9', duration: '55 s', lat: 41.3870, lng: 2.1700,
-        script: 'Al caer la noche, Rambla de Catalunya y Passeig de Gràcia se convierten en el gran paseo navideño de Barcelona con kilómetros de iluminación gratuita. Al llegar a Plaça Catalunya tienes un secreto local totalmente gratis: sube en ascensor hasta la novena planta de El Corte Inglés para disfrutar de una vista nocturna panorámica sobre toda la plaza iluminada antes de volver directo a Sant Adrià en Metro L2 o Rodalies R1.'
-      },
-      {
-        id: 'au-montserrat', stopId: 'd3-2', day: 3, title: 'Abadía de Montserrat y La Moreneta', duration: '1 min 20 s', lat: 41.5933, lng: 1.8376,
-        script: 'Montserrat significa montaña serrada, y sus agujas redondeadas son fruto de millones de años de erosión sobre un antiguo delta marino. El monasterio benedictino custodia a La Moreneta, una talla románica del siglo XII cuyo color oscuro nació con el paso del tiempo y el humo de las velas. Recuerda entrar pronto porque el acceso al trono cierra de diez y media a doce del mediodía.'
-      },
-      {
-        id: 'au-santmiquel', stopId: 'd3-3', day: 3, title: 'Mirador de la Creu de Sant Miquel', duration: '50 s', lat: 41.5889, lng: 1.8384,
-        script: 'A solo veinte minutos a pie por un camino pavimentado muy fácil desde el monasterio, la Creu de Sant Miquel ofrece la mejor postal gratuita de toda Montserrat. Desde este balcón suspendido sobre el valle verás el conjunto entero de la abadía incrustado en la pared de roca, con las montañas del Pirineo al fondo en días claros.'
-      }
-    ];
-
-    const EXTRAS_PLACES = [
-      { id: 'ext-laberint', name: "Parc del Laberint d'Horta", lat: 41.4391, lng: 2.1462, time: 'Flexible', badge: 'Jardín histórico', notes: 'El jardín más antiguo de Barcelona con su famoso laberinto de cipreses.' },
-      { id: 'ext-santacreu', name: 'Antic Hospital de la Santa Creu (Raval)', lat: 41.3812, lng: 2.1701, time: 'Flexible', badge: '100 % Gratis', notes: 'Patio gótico precioso y muy tranquilo con naranjos a 3 min de Las Ramblas.' },
-      { id: 'ext-boqueria', name: 'Mercat de la Boqueria', lat: 41.3817, lng: 2.1716, time: 'Flexible', badge: 'Gratis · Mercado', notes: 'Paseo rápido por los puestos de fruta, dulces y tapas del mercado más icónico.' }
-    ];
-
-    const EXTRAS_FOOD = [
-      { id: 'fd-artur', name: "El Tastet de l'Artur", lat: 41.40505, lng: 2.17655, time: '14:00 – 15:15', badge: 'Cocina catalana · Lun', notes: 'Muy cerca de Sagrada Família, cocina catalana tradicional de calidad.' },
-      { id: 'fd-quimet', name: 'Bar Bodega Quimet (Gràcia)', lat: 41.40042, lng: 2.15637, time: '14:20 – 15:30', badge: 'Tapas y vermut · Gràcia', notes: 'Bodega mítica en Vila de Gràcia; ideal tras bajar de los Búnkers del Carmel.' },
-      { id: 'fd-madre', name: 'Madre Taberna Moderna', lat: 41.40575, lng: 2.17460, time: '14:00 – 15:15', badge: 'Tapas modernas · Lun', notes: 'Junto a Sagrada Família, buenas raciones y ambiente actual.' },
-      { id: 'fd-sagradas', name: 'Sagradas Tapas', lat: 41.40792, lng: 2.17412, time: '13:30 – 14:45', badge: 'Tapas · Av. Gaudí', notes: 'En plena Avinguda de Gaudí, ideal de camino hacia Sant Pau.' },
-      { id: 'fd-nena', name: 'Granja Chocolatería La Nena (Gràcia)', lat: 41.40175, lng: 2.15942, time: '16:00 – 16:35', badge: 'Merienda · Chocolate', notes: 'Chocolate caliente con melindros o churros en el corazón de Gràcia.' }
-    ];
-
-    const TICKET_SLOTS = [
-      { id: 'tk-tmob', name: 'T-mobilitat (T-familiar 1 zona)', sub: 'Transporte integrado' },
-      { id: 'tk-mon', name: 'Montserrat / Parking o Trono', sub: 'Mar 8 · 09:00' },
-      { id: 'tk-extra', name: 'Entrada extra / Reserva', sub: 'Opcional' }
-    ];
-
-    function getDefaultState() {
-      return {
-        settings: { theme: 'auto', gpsMode: 'eco', radarEnabled: true, voiceUri: '', chimeEnabled: true },
-        listenedAudios: [],
-        stops: [
-          // DOMINGO 6 (Completado por defecto, editable)
-          { id: 'd1-1', day: 1, time: '09:40', name: 'MNAC Montjuïc, Arco de Triunfo y Ciutadella', lat: 41.39105, lng: 2.18064, badge: 'Completado', locked: false, visited: true, notes: 'Recorrido de mañana completado.' },
-          { id: 'd1-2', day: 1, time: '13:00', name: 'Santa María del Mar, El Born y Fira Santa Llúcia', lat: 41.38389, lng: 2.18207, badge: 'Completado', locked: false, visited: true, notes: 'Visita y paseo por el casco antiguo.' },
-          { id: 'd1-3', day: 1, time: '16:30', name: 'Belén Catedral, Postals de Nadal y Nadal al Port', lat: 41.38399, lng: 2.17622, badge: 'Completado', locked: false, visited: true, notes: 'Tarde navideña y vuelta en H14.' },
-
-          // LUNES 7 (ACTIVO POR DEFECTO · Ruta 100 % Gratis sin entradas, en bajada sin zig-zags)
-          { id: 'd2-1', day: 2, time: '10:45 – 11:30', name: 'Sagrada Família (Exterior + Estanque Plaça de Gaudí)', lat: 41.4036, lng: 2.1744, badge: '100 % Gratis', locked: false, visited: false, notes: 'Llegada directa en Metro L2 desde Artigues | Sant Adrià. Ver Fachada del Nacimiento, Fachada de la Pasión y el reflejo icónico en el estanque.' },
-          { id: 'd2-2', day: 2, time: '11:30 – 12:00', name: 'Fira de Nadal de la Sagrada Família', lat: 41.4031, lng: 2.1753, badge: 'Gratis', locked: false, visited: false, notes: 'Mercadillo tradicional navideño junto al templo con figuras de belén, Caga Tió y artesanía.' },
-          { id: 'd2-3', day: 2, time: '12:05 – 12:35', name: 'Avinguda de Gaudí y Fachada Recinte Sant Pau', lat: 41.4117, lng: 2.1743, badge: 'Gratis · Día', locked: false, visited: false, notes: 'Paseo peatonal de 10 min desde Sagrada Família para admirar gratis con luz de día el mayor conjunto modernista de Europa (ahorra un viaje entero de noche).' },
-          { id: 'd2-4', day: 2, time: '13:00 – 13:55', name: 'Búnkers del Carmel (Turó de la Rovira)', lat: 41.4191, lng: 2.1617, badge: 'Gratis · 360°', locked: false, visited: false, notes: 'Mejor alternativa gratuita al Park Güell: vistas 360° de toda Barcelona y el mar. Subida en bus V19 o 119 desde Sant Pau. Cierra a las 17:30 en invierno.' },
-          { id: 'd2-5', day: 2, time: '14:20 – 15:45', name: 'Vila de Gràcia y Comida (Plaça del Sol / Virreina)', lat: 41.4023, lng: 2.1569, badge: 'Comida local', locked: false, visited: false, notes: 'Bajada directa desde Carmel al barrio con ambiente de pueblo. Puedes añadir Bodega Quimet o La Nena desde Más → Comida y Extras.' },
-          { id: 'd2-6', day: 2, time: '15:50 – 16:25', name: 'Casa Vicens y Casa de les Punxes (Exteriores)', lat: 41.4035, lng: 2.1507, badge: 'Gratis · Gaudí', locked: false, visited: false, notes: 'Primera obra de Gaudí (fachada de azulejos verdes y blancos) y el castillo modernista de Puig i Cadafalch bajando hacia el Eixample.' },
-          { id: 'd2-7', day: 2, time: '16:35 – 18:15', name: 'Palau Robert + Passeig de Gràcia (Pedrera, Amatller y Batlló)', lat: 41.3917, lng: 2.1649, badge: 'Luces ~17:30', locked: false, visited: false, notes: 'Jardines y exposiciones gratis del Palau Robert, bajada por La Pedrera, vestíbulo gratuito de Casa Amatller y luces navideñas en Casa Batlló al anochecer.' },
-          { id: 'd2-8', day: 2, time: '18:15 – 19:45', name: 'Luces Navidad: Rambla Catalunya, Pl. Catalunya y Mirador Planta 9', lat: 41.3870, lng: 2.1700, badge: 'Mirador gratis', locked: false, visited: false, notes: 'Paseo iluminado, vista panorámica nocturna gratis desde la 9.ª planta de El Corte Inglés y vuelta directa en Metro L2 (Passeig de Gràcia) o Rodalies R1 (Pl. Catalunya).' },
-
-          // MARTES 8 (En coche por C-58 y A-2)
-          { id: 'd3-1', day: 3, time: '08:00', name: 'Salida en coche desde Sant Adrià por C-58', lat: 41.42685, lng: 2.22353, badge: 'Coche ~53 min', locked: true, visited: false, notes: 'Salida directa hacia C-58 evitando tráfico del centro.' },
-          { id: 'd3-2', day: 3, time: '09:00 – 11:30', name: 'Abadía de Montserrat y La Moreneta', lat: 41.59334, lng: 1.83762, badge: 'Trono 08:00–10:30', locked: true, visited: false, notes: 'Parking oficial 7 €. CRÍTICO: el trono de La Moreneta abre 08:00–10:30 y 12:00–18:25; entrar nada más llegar.' },
-          { id: 'd3-3', day: 3, time: '11:30 – 12:15', name: 'Mirador de Sant Miquel (Montserrat)', lat: 41.5889, lng: 1.8384, badge: 'Gratis · 20 min', locked: false, visited: false, notes: 'Paseo pavimentado muy fácil de 20 min con la mejor panorámica de todo el monasterio.' },
-          { id: 'd3-4', day: 3, time: '12:30 – 20:00', name: 'Comida rápida y vuelta a Madrid por A-2', lat: 41.59200, lng: 1.83850, badge: 'Carretera ~6,5 h', locked: false, visited: false, notes: 'Salida directa a la A-2 rumbo a Madrid.' }
-        ],
-        expenses: [
-          { id: 'ex-1', title: 'T-familiar 1 zona (recarga 1)', amount: 11.5, real: true },
-          { id: 'ex-2', title: 'Parking Montserrat (est.)', amount: 7, real: false }
-        ]
-      };
-    }
-
-    // =========================================================================
-    // 4. STATE & DYNAMIC TRANSIT / GEO ENGINE
-    // =========================================================================
-    const LS_KEY = 'bcn_guia_state_v4';
-    const OSRM_CACHE_KEY = 'bcn_osrm_v3';
-<!-- ... existing code ... -->
-    // Audio Web Speech API (Natural iOS Sentence Chunking)
-    let currentAudioId = null;
-    let isAudioPlaying = false;
-    let isAudioPaused = false;
-    let audioRate = 0.95;
-    let audioChunks = [];
-    let audioChunkIndex = 0;
-    let audioPauseTimer = null;
-    let audioSessionToken = 0;
-    let rankedVoices = [];
-<!-- ... existing code ... -->
-    // =========================================================================
-    // 7. NATURAL iOS WEB SPEECH AUDIOGUIDE + CHUNKING + MEDIA SESSION + RADAR
-    // =========================================================================
-    const NOVELTY_VOICES = ['eddy', 'flo', 'grandma', 'grandpa', 'reed', 'rocko', 'sandy', 'shelley', 'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'good news', 'jester', 'organ', 'superstar', 'trinoids', 'whisper', 'wobble', 'zarvox'];
-
-    function scoreSpanishVoice(v) {
-      const name = (v.name || '').toLowerCase();
-      const lang = (v.lang || '').toLowerCase();
-      if (!lang.startsWith('es')) return -1000;
-      if (NOVELTY_VOICES.some(bad => name.includes(bad))) return -500;
-
-      let score = lang === 'es-es' ? 40 : 15;
-      if (name.includes('premium') || name.includes('neural') || name.includes('natural')) score += 60;
-      if (name.includes('enhanced') || name.includes('mejorad') || name.includes('siri')) score += 50;
-      if (name.includes('mónica') || name.includes('monica') || name.includes('jorge') || name.includes('marisol')) score += 35;
-      if (name.includes('google español') || name.includes('helena') || name.includes('alvaro') || name.includes('álvaro')) score += 30;
-      if (name.includes('compact')) score -= 25;
-      return score;
-    }
-
-    function loadAndRankVoices() {
-      if (!('speechSynthesis' in window)) return;
-      const all = speechSynthesis.getVoices() || [];
-      rankedVoices = all
-        .map(v => ({ voice: v, score: scoreSpanishVoice(v) }))
-        .filter(x => x.score > -200)
-        .sort((a, b) => b.score - a.score);
-
-      const sel = document.getElementById('voiceSelect');
-      if (!sel) return;
-      if (!rankedVoices.length) {
-        sel.innerHTML = `<option value="">Voz del sistema (es-ES)</option>`;
-        return;
-      }
-
-      const savedUri = state.settings.voiceUri;
-      const validSaved = rankedVoices.some(x => x.voice.voiceURI === savedUri);
-      const activeUri = validSaved ? savedUri : rankedVoices[0].voice.voiceURI;
-      if (!validSaved) state.settings.voiceUri = activeUri;
-
-      sel.innerHTML = rankedVoices.map(({ voice, score }) => {
-        const quality = score >= 80 ? ' ★ Alta' : '';
-        return `<option value="${escapeHtml(voice.voiceURI)}" ${voice.voiceURI === activeUri ? 'selected' : ''}>${escapeHtml(voice.name)} (${escapeHtml(voice.lang)})${quality}</option>`;
-      }).join('');
-
-      const chosen = rankedVoices.find(x => x.voice.voiceURI === activeUri) || rankedVoices[0];
-      const badge = document.getElementById('voiceQualityBadge');
-      if (badge && chosen) {
-        const high = chosen.score >= 80;
-        badge.textContent = high ? 'Calidad Alta' : 'Estándar';
-        badge.className = high
-          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-ok/15 text-ok shrink-0'
-          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent/10 text-accent shrink-0';
-      }
-    }
-
-    function getActiveVoice() {
-      if (!rankedVoices.length) loadAndRankVoices();
-      const found = rankedVoices.find(x => x.voice.voiceURI === state.settings.voiceUri);
-      return found ? found.voice : (rankedVoices[0]?.voice || null);
-    }
-
-    function selectVoiceByUri(uri) {
-      state.settings.voiceUri = uri;
-      persist();
-      loadAndRankVoices();
-      if (currentAudioId && isAudioPlaying) playAudioById(currentAudioId);
-    }
-
-    function toggleAudioChime(enabled) {
-      state.settings.chimeEnabled = enabled;
-      persist();
-    }
-
-    function playSoftChime() {
-      if (!state.settings.chimeEnabled) return;
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        const ctx = new AC();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(528, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.16);
-        gain.gain.setValueAtTime(0.001, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.07, ctx.currentTime + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + 0.25);
-        setTimeout(() => ctx.close(), 350);
-      } catch {}
-    }
-
-    function splitIntoSentences(text) {
-      const matches = text.match(/[^.!?…]+[.!?…]+(\s|$)|[^.!?…]+$/g);
-      return (matches || [text]).map(s => s.trim()).filter(Boolean);
-    }
-
-    function renderTranscriptChunks() {
-      const box = document.getElementById('mpTranscriptBox');
-      box.innerHTML = audioChunks.map((sentence, idx) => {
-        const active = idx === audioChunkIndex && isAudioPlaying;
-        return `<p id="chunk-${idx}" class="transition ${active ? 'text-white font-semibold bg-white/10 rounded-lg px-2 py-1' : 'text-white/65 px-2'}">${escapeHtml(sentence)}</p>`;
-      }).join('');
-      const activeEl = document.getElementById(`chunk-${audioChunkIndex}`);
-      if (activeEl && !box.classList.contains('hidden')) activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function updateMediaSession(title) {
-      if (!('mediaSession' in navigator)) return;
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: title,
-          artist: 'BCN & Montserrat · Audioguía',
-          album: 'Escapada Navidad 2026'
-        });
-        navigator.mediaSession.setActionHandler('play', () => togglePlayPauseAudio());
-        navigator.mediaSession.setActionHandler('pause', () => togglePlayPauseAudio());
-        navigator.mediaSession.setActionHandler('stop', () => stopAudio());
-      } catch {}
-    }
-
-    function speakNextChunk(token) {
-      if (token !== audioSessionToken || !isAudioPlaying || isAudioPaused) return;
-      if (audioChunkIndex >= audioChunks.length) {
-        isAudioPlaying = false;
-        isAudioPaused = false;
-        document.getElementById('mpProgress').style.width = '100%';
-        updateMiniPlayerUi();
-        renderTranscriptChunks();
-        renderAudioCatalog();
-        return;
-      }
-
-      const pct = Math.round((audioChunkIndex / audioChunks.length) * 100);
-      document.getElementById('mpProgress').style.width = `${pct}%`;
-      renderTranscriptChunks();
-
-      const utt = new SpeechSynthesisUtterance(audioChunks[audioChunkIndex]);
-      const voice = getActiveVoice();
-      if (voice) utt.voice = voice;
-      utt.lang = voice ? voice.lang : 'es-ES';
-      utt.rate = audioRate;
-      utt.pitch = 1.0;
-
-      utt.onend = () => {
-        if (token !== audioSessionToken || isAudioPaused) return;
-        audioChunkIndex++;
-        audioPauseTimer = setTimeout(() => speakNextChunk(token), 240);
-      };
-      utt.onerror = () => {
-        if (token !== audioSessionToken) return;
-        isAudioPlaying = false;
-        updateMiniPlayerUi();
+      const HOME = {
+        name: 'Alojamiento · Sant Adrià de Besòs',
+        address: 'Carrer de la Mare de Déu del Carme, 25',
+        lat: 41.42685, lng: 2.22353
       };
 
-      speechSynthesis.speak(utt);
-    }
+      const TRANSIT_HUBS = [
+        { code: 'R1', name: 'Rodalies Sant Adrià (R1)', detail: '11 min a pie · 13 min a Arc de Triomf / 16 min a Pl. Catalunya', lat: 41.42443, lng: 2.23049 },
+        { code: 'L2', name: 'Metro Artigues | Sant Adrià (L2)', detail: '15 min a pie · Directo a Sagrada Família (12 min) y Passeig de Gràcia', lat: 41.43347, lng: 2.21708 },
+        { code: 'T4', name: 'Tram Encants de Sant Adrià (T4)', detail: '7 min a pie · Directo a Glòries y Verdaguer', lat: 41.43042, lng: 2.22278 }
+      ];
 
-    function testSelectedVoice() {
-      if (!('speechSynthesis' in window)) { showToast('Web Speech no soportado'); return; }
-      stopAudio();
-      playSoftChime();
-      const utt = new SpeechSynthesisUtterance('Hola, soy tu audioguía de Barcelona. Hoy recorreremos lo mejor de la ciudad con voz clara y natural.');
-      const v = getActiveVoice();
-      if (v) utt.voice = v;
-      utt.lang = v ? v.lang : 'es-ES';
-      utt.rate = audioRate;
-      speechSynthesis.speak(utt);
-    }
+      const AUDIO_SCRIPTS = {
+        sf_ext: {
+          title: 'Sagrada Família (Exterior y Estanque)',
+          day: 'lun7', lat: 41.40363, lng: 2.17436,
+          text: 'Estás frente a la obra inacabada más célebre del planeta. Antoni Gaudí asumió el proyecto en 1883, cuando tenía 31 años, y le dedicó los últimos quince años de su vida de forma exclusiva. Desde el estanque de la Plaça de Gaudí tendrás el mejor reflejo de la fachada del Nacimiento, la única que Gaudí vio levantarse en vida, esculpida como un bosque de piedra lleno de fauna mediterránea. Si rodeas hacia el oeste, verás la fachada de la Pasión de Josep Maria Subirachs, deliberadamente austera y angular para transmitir el drama. En 2026 la torre central de Jesucristo corona ya el cielo de Barcelona junto a la estrella de doce puntas de la torre de María.'
+        },
+        sant_pau: {
+          title: 'Avinguda de Gaudí y Recinte de Sant Pau',
+          day: 'lun7', lat: 41.41171, lng: 2.17434,
+          text: 'Esta avenida peatonal en diagonal rompe la cuadrícula estricta del Eixample para unir visualmente las dos grandes joyas modernistas de la ciudad: la Sagrada Família y el Hospital de la Santa Creu i Sant Pau. Diseñado por Lluís Domènech i Montaner a principios del siglo XX, Sant Pau fue una auténtica ciudad jardín sanitaria. Sus pabellones independientes, conectados por túneles subterráneos, buscaban curar a los pacientes no solo con medicina, sino también con luz natural, cerámica vidriada y jardines.'
+        },
+        bunkers: {
+          title: 'Búnkers del Carmel · Turó de la Rovira',
+          day: 'lun7', lat: 41.41935, lng: 2.16178,
+          text: 'A 262 metros sobre el nivel del mar, el Turó de la Rovira ofrece la panorámica de 360 grados más completa de Barcelona. Aunque popularmente se conocen como búnkers, nunca fueron un refugio subterráneo, sino una batería antiaérea construida en 1937 durante la Guerra Civil para defender la ciudad de los bombardeos. Tras la guerra, el espacio acogió el barrio de barracas de Los Cañones hasta los Juegos Olímpicos de 1992. Desde aquí se distingue perfectamente la trama geométrica diseñada por Ildefons Cerdà, Montjuïc, el mar y la sierra de Collserola.'
+        },
+        gracia: {
+          title: 'Vila de Gràcia · Un pueblo dentro de Barcelona',
+          day: 'lun7', lat: 41.40240, lng: 2.15660,
+          text: 'Hasta 1897 Gràcia fue un municipio independiente, y todavía conserva ese espíritu de pueblo en sus calles estrechas y plazas llenas de terrazas como Plaça del Sol o Plaça de la Vila, con su icónica torre del reloj de 1864. Es uno de los mejores barrios para comer lejos de las trampas turísticas y descubrir comercios de artesanos, bodegas de vermut y cafeterías de barrio.'
+        },
+        vicens_punxes: {
+          title: 'Casa Vicens y Casa de les Punxes',
+          day: 'lun7', lat: 41.40352, lng: 2.15068,
+          text: 'En Gràcia se esconde la primera gran casa diseñada por Antoni Gaudí: Casa Vicens, construida entre 1883 y 1885 como residencia de verano con cerámica verde y blanca de inspiración mudéjar y oriental. Bajando hacia la Diagonal aparece la Casa Terrades, conocida como Casa de les Punxes, obra de Josep Puig i Cadafalch en 1905. Sus seis torres puntiagudas evocan un castillo medieval nórdico y celebran el orgullo catalán con su célebre panel de cerámica dedicado a Sant Jordi.'
+        },
+        pdg_gaudi: {
+          title: 'Passeig de Gràcia · Manzana de la Discordia',
+          day: 'lun7', lat: 41.39170, lng: 2.16492,
+          text: 'A finales del siglo XIX, la burguesía industrial catalana eligió el Passeig de Gràcia para exhibir su riqueza contratando a los tres grandes genios del modernismo. Más arriba destaca La Pedrera, con su fachada ondulante de piedra sin una sola línea recta. Aquí abajo se concentra la célebre Manzana de la Discordia, donde compiten pared con pared la Casa Lleó Morera de Domènech i Montaner, la Casa Amatller de Puig i Cadafalch con su remate escalonado flamenco, y la Casa Batlló de Gaudí, cuya cubierta simula el lomo escamado de un dragón.'
+        },
+        pl_cat: {
+          title: 'Rambla de Catalunya, Plaça Catalunya y Luces',
+          day: 'lun7', lat: 41.38702, lng: 2.17005,
+          text: 'Rambla de Catalunya es el paseo elegante y arbolado paralelo a Passeig de Gràcia, especialmente espectacular al caer la tarde con el encendido navideño. Desemboca en Plaça de Catalunya, el verdadero corazón que conecta la ciudad medieval con el Eixample moderno. Un truco local completamente gratuito es subir a la novena planta de El Corte Inglés de la plaza para contemplar la iluminación navideña y el skyline del centro desde arriba.'
+        },
+        montserrat: {
+          title: 'Abadía de Montserrat y La Moreneta',
+          day: 'mar8', lat: 41.59334, lng: 1.83762,
+          text: 'Montserrat significa literalmente monte aserrado, por las siluetas redondeadas de conglomerado que la erosión talló durante millones de años. El monasterio benedictino, fundado en el siglo XI, custodia a La Moreneta, una talla románica de madera del siglo XII patrona de Cataluña. Recuerda que el acceso al camarín de la Virgen cierra de diez y media a doce del mediodía, por lo que conviene entrar nada más llegar y dejar la plaza y los miradores para después.'
+        },
+        sant_miquel: {
+          title: 'Camino a la Cruz de Sant Miquel',
+          day: 'mar8', lat: 41.58875, lng: 1.83978,
+          text: 'A solo veinte minutos caminando por una pista asfaltada muy sencilla desde el monasterio, la Cruz de Sant Miquel ofrece la mejor vista panorámica del complejo benedictino encajado en la roca vertical. En días despejados se divisan los Pirineos al norte y gran parte de la llanura catalana. Es el broche gratuito perfecto antes de emprender la vuelta por la A-2 hacia Madrid.'
+        },
+        gotico: {
+          title: 'Resumen del Domingo · Casco Antiguo',
+          day: 'dom6', lat: 41.38399, lng: 2.17620,
+          text: 'Entre El Born y el Barrio Gótico late la Barcelona medieval y romana. Desde la ligereza arquitectónica de Santa María del Mar, levantada por los propios estibadores del puerto en el siglo XIV, hasta el claustro de la Catedral y la histórica Fira de Santa Llúcia que se celebra ininterrumpidamente desde 1786.'
+        }
+      };
 
-    function playAudioById(id) {
-      const item = AUDIO_GUIDES.find(a => a.id === id);
-      if (!item || !('speechSynthesis' in window)) {
-        showToast('Audioguía no soportada en este navegador');
-        return;
-      }
-      speechSynthesis.cancel();
-      clearTimeout(audioPauseTimer);
+      const FOOD_SUGGESTIONS = [
+        { title: 'El Tastet de l’Artur (Gràcia)', lat: 41.4041, lng: 2.1574, time: '13:45', cost: '~30–40 €', notes: 'Cocina catalana honesta, menú y platillos caseros muy bien valorados en Gràcia. Abierto lunes.' },
+        { title: 'Bodega Quimet (Gràcia)', lat: 41.4018, lng: 2.1589, time: '13:30', cost: '~25–35 €', notes: 'Bodega clásica de 1954 para vermut, bombas, ensaladilla y tapas tradicionales.' },
+        { title: 'La Nena (Gràcia · Merienda)', lat: 41.4012, lng: 2.1558, time: '16:00', cost: '~10 €', notes: 'Chocolatería histórica ideal para chocolate con melindros o churros en tarde de diciembre.' },
+        { title: 'Sagradas Tapas (Sagrada Família)', lat: 41.4038, lng: 2.1781, time: '13:15', cost: '~30 €', notes: 'Buena opción de tapas si decidís comer antes de subir hacia Gràcia.' },
+        { title: 'Madre Taberna Moderna (Eixample)', lat: 41.4003, lng: 2.1691, time: '14:00', cost: '~35–45 €', notes: 'Tapas cuidadas entre Sagrada Família y Passeig de Gràcia.' }
+      ];
 
-      audioSessionToken++;
-      const token = audioSessionToken;
-      currentAudioId = id;
-      isAudioPlaying = true;
-      isAudioPaused = false;
-      audioChunks = splitIntoSentences(item.script);
-      audioChunkIndex = 0;
+      const FREE_EXTRAS = [
+        { title: 'Palau de la Virreina (Exposiciones gratis)', lat: 41.3824, lng: 2.1717, time: '18:00', cost: 'Gratis', notes: 'Palacio barroco en La Rambla con exposiciones de fotografía siempre gratuitas y gigantes de Barcelona.' },
+        { title: 'Jardins de la Tamarita', lat: 41.4106, lng: 2.1376, time: '15:00', cost: 'Gratis', notes: 'Jardín novecentista precioso y muy tranquilo.' },
+        { title: 'Torre Glòries iluminada (exterior)', lat: 41.4035, lng: 2.1895, time: '20:30', cost: 'Gratis', notes: 'Os pilla de vuelta en Tram T4 hacia Sant Adrià; de noche se ilumina entera.' },
+        { title: 'Basílica de Santa Maria del Pi (exterior y plaza)', lat: 41.3822, lng: 2.1739, time: '19:00', cost: 'Gratis', notes: 'Una de las plazas con más encanto del centro, cerca de Plaça Catalunya.' }
+      ];
 
-      if (!state.listenedAudios.includes(id)) {
-        state.listenedAudios.push(id);
-        persist();
-      }
-
-      playSoftChime();
-      updateMediaSession(item.title);
-      document.getElementById('mpTitle').textContent = item.title;
-      document.getElementById('mpProgress').style.width = '0%';
-      document.getElementById('miniPlayer').classList.remove('hidden');
-      document.getElementById('radarBanner').classList.add('hidden');
-      updateMiniPlayerUi();
-      renderAudioCatalog();
-
-      setTimeout(() => speakNextChunk(token), state.settings.chimeEnabled ? 220 : 20);
-    }
-
-    function togglePlayPauseAudio() {
-      if (!currentAudioId) return;
-      if (isAudioPlaying && !isAudioPaused) {
-        isAudioPaused = true;
-        clearTimeout(audioPauseTimer);
-        speechSynthesis.cancel();
-      } else if (isAudioPaused) {
-        isAudioPaused = false;
-        speakNextChunk(audioSessionToken);
-      } else {
-        playAudioById(currentAudioId);
-      }
-      updateMiniPlayerUi();
-    }
-
-    function stopAudio() {
-      audioSessionToken++;
-      clearTimeout(audioPauseTimer);
-      if ('speechSynthesis' in window) speechSynthesis.cancel();
-      isAudioPlaying = false; isAudioPaused = false; currentAudioId = null;
-      document.getElementById('miniPlayer').classList.add('hidden');
-      document.getElementById('mpTranscriptBox').classList.add('hidden');
-      renderAudioCatalog();
-    }
-
-    function cycleAudioRate() {
-      const rates = [0.8, 0.95, 1.1, 1.25];
-      audioRate = rates[(rates.indexOf(audioRate) + 1) % rates.length];
-      document.getElementById('mpRateBtn').textContent = `${audioRate}x`;
-      const lbl = document.getElementById('voiceRateLabel');
-      if (lbl) lbl.textContent = `${audioRate}x`;
-      if (currentAudioId && isAudioPlaying && !isAudioPaused) {
-        clearTimeout(audioPauseTimer);
-        speechSynthesis.cancel();
-        speakNextChunk(audioSessionToken);
-      }
-    }
-
-    function toggleTranscript() {
-      const box = document.getElementById('mpTranscriptBox');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden')) renderTranscriptChunks();
-    }
-<!-- ... existing code ... -->
-    function renderAudioCatalog() {
-      document.getElementById('radarToggle').checked = !!state.settings.radarEnabled;
-      const chimeEl = document.getElementById('chimeToggle');
-      if (chimeEl) chimeEl.checked = state.settings.chimeEnabled !== false;
-      const box = document.getElementById('audioCatalog');
-<!-- ... existing code ... -->
-    function selectMoreSub(sub) {
-      activeMoreSub = sub;
-      ['extras', 'gastos', 'fotos', 'instalar', 'tickets', 'ajustes'].forEach(k => {
-        document.getElementById(`morePanel-${k}`).classList.toggle('hidden', k !== sub);
-        const b = document.getElementById(`moreBtn-${k}`);
-        b.className = k === sub
-          ? 'px-3.5 py-2 rounded-full text-xs font-semibold shrink-0 transition bg-accent text-white'
-          : 'px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition bg-black/[0.06] dark:bg-white/[0.1]';
-      });
-    }
-<!-- ... existing code ... -->
-    // =========================================================================
-    // 11. BOOTSTRAP
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', async () => {
-      initPwa();
-      applyTheme();
-      initMap();
-      if ('speechSynthesis' in window) {
-        loadAndRankVoices();
-        speechSynthesis.onvoiceschanged = loadAndRankVoices;
-        setTimeout(loadAndRankVoices, 500);
-        setTimeout(loadAndRankVoices, 1500);
-      }
-      await loadMedia();
-      selectMoreSub('extras');
-      renderAll();
-      startGpsHardware();
-    });
-    window.addEventListener('resize', () => { if (map && activeTab === 'mapa') map.invalidateSize(); });
-  </script>
-</body>
-</html>
+      function createDefaultState() {
+        return {
+          activeDay: 'lun7',
+          theme: 'auto',
+          gpsMode: 'eco',
+          radarEnabled: true,
+          chimeEnabled: true,
+          preferredVoiceURI: '',
+          speechRate: 0.98,
+          days: {
+            dom6: [
+              { id: 'd6_1', time: '09:40', title: 'Escalinata y Mirador del MNAC', cost: 'Gratis', lat: 41.36844, lng: 2.15357, notes: 'Vistas panorámicas de Montjuïc y Plaça d’Espanya.', done: true, locked: false },
+              { id: 'd6_2', time: '12:45', title: 'Arco de Triunfo y Parque de la Ciutadella', cost: 'Gratis', lat: 41.39105, lng: 2.18064, notes: 'Paseo desde el Arco hasta la Cascada Monumental.', done: true, locked: false },
+              { id: 'd6_3', time: '14:30', title: 'Basílica de Santa María del Mar y El Born', cost: '16 €', lat: 41.38389, lng: 2.18207, notes: 'Passeig del Born y Carrer de Montcada.', done: true, locked: false, audioId: 'gotico' },
+              { id: 'd6_4', time: '15:45', title: 'Fira de Santa Llúcia y Belén de la Catedral', cost: 'Gratis', lat: 41.38422, lng: 2.17622, notes: 'Claustro de la Catedral, Pont del Bisbe y Gótico.', done: true, locked: false },
+              { id: 'd6_5', time: '18:30', title: 'Postals de Nadal y Nadal al Port', cost: 'Gratis', lat: 41.37703, lng: 2.18025, notes: 'Plaça Sant Jaume, Port Vell y vuelta en H14.', done: true, locked: false }
+            ],
+            lun7: [
+              { id: 'l7_1', time: '09:15', title: 'Sagrada Família (Exterior + Estanque)', cost: 'Gratis', lat: 41.40363, lng: 2.17436, notes: 'Llegada directa en Metro L2 desde Artigues | Sant Adrià. Mejor foto desde el estanque de Plaça de Gaudí (fachada Nacimiento) y rodea hacia la Pasión.', done: false, locked: false, audioId: 'sf_ext' },
+              { id: 'l7_2', time: '10:15', title: 'Fira de Nadal de la Sagrada Família', cost: 'Gratis', lat: 41.40455, lng: 2.17488, notes: 'Mercadillo tradicional navideño (10:00–21:00) con puestos de belenes, dulces y artesanía.', done: false, locked: false },
+              { id: 'l7_3', time: '10:50', title: 'Avinguda de Gaudí y Fachada de Sant Pau', cost: 'Gratis', lat: 41.41171, lng: 2.17434, notes: 'Paseo peatonal de 10 min con las dos vistas modernistas. El pabellón principal de Sant Pau impresiona desde fuera sin entrada.', done: false, locked: false, audioId: 'sant_pau' },
+              { id: 'l7_4', time: '11:45', title: 'Búnkers del Carmel (Mirador 360°)', cost: 'Gratis', lat: 41.41935, lng: 2.16178, notes: 'Bus V19 / 119 o 20 min cuesta arriba desde Sant Pau. Las mejores vistas de toda Barcelona gratis.', done: false, locked: false, audioId: 'bunkers' },
+              { id: 'l7_5', time: '13:30', title: 'Vila de Gràcia · Comida y plazas', cost: 'Comida', lat: 41.40240, lng: 2.15660, notes: 'Bajada fácil desde Carmel. Plaça del Sol y Plaça de la Vila. Mira recomendaciones en Más → Comida.', done: false, locked: false, audioId: 'gracia' },
+              { id: 'l7_6', time: '15:30', title: 'Casa Vicens y Casa de les Punxes (Exterior)', cost: 'Gratis', lat: 41.40352, lng: 2.15068, notes: 'Primera obra de Gaudí (cerámica verde/blanca) y bajada hacia Diagonal para ver el castillo modernista de Puig i Cadafalch.', done: false, locked: false, audioId: 'vicens_punxes' },
+              { id: 'l7_7', time: '16:30', title: 'Palau Robert y Passeig de Gràcia iluminado', cost: 'Gratis', lat: 41.39170, lng: 2.16492, notes: 'Jardín y expos gratis en Palau Robert + fachadas de La Pedrera, Casa Amatller (entra al vestíbulo gratis) y Casa Batlló al encenderse las luces (~17:30).', done: false, locked: false, audioId: 'pdg_gaudi' },
+              { id: 'l7_8', time: '18:30', title: 'Rambla de Catalunya, Pl. Catalunya y Mirador Planta 9
