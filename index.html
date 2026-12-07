@@ -3,857 +3,1840 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BCN & Montserrat · Guía iOS</title>
+
+  <!-- PWA / iOS Safari Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="BCN Navidad" />
-  <meta name="theme-color" id="metaThemeColor" content="#0b132b" />
-  <title>BCN & Montserrat · Guía Inteligente</title>
+  <meta name="apple-mobile-web-app-title" content="BCN Guía" />
+  <meta name="theme-color" content="#0B1B3B" id="metaThemeColor" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="faviconLink" rel="icon" type="image/png" href="" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              accent: '#0A84FF',
+              ok: '#30D158',
+              warn: '#FF9F0A',
+              danger: '#FF453A'
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <!-- Leaflet CSS (Sin API Key) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
   <style>
     :root {
-      --bg: #f2f2f7;
-      --surface: #ffffff;
-      --surface-2: #f8f9fc;
-      --surface-glass: rgba(255, 255, 255, 0.86);
-      --text: #111827;
-      --text-2: #6b7280;
-      --border: rgba(17, 24, 39, 0.09);
-      --accent: #007aff;
-      --accent-soft: rgba(0, 122, 255, 0.12);
-      --gold: #d97706;
-      --green: #16a34a;
-      --green-soft: rgba(22, 163, 74, 0.13);
-      --red: #dc2626;
-      --red-soft: rgba(220, 38, 38, 0.12);
-      --amber: #d97706;
-      --amber-soft: rgba(217, 119, 6, 0.14);
-      --cyan: #0891b2;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-      --radius: 16px;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --nav-h: 64px;
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --text: #1C1C1E;
+      --muted: #6E6E73;
+      --border: rgba(0, 0, 0, 0.08);
+      --glass: rgba(255, 255, 255, 0.86);
+      --accent: #007AFF;
     }
-
-    [data-theme="dark"] {
-      --bg: #0a0c12;
-      --surface: #151924;
-      --surface-2: #1d2333;
-      --surface-glass: rgba(21, 25, 36, 0.88);
-      --text: #f3f4f6;
-      --text-2: #9ca3af;
+    html.dark {
+      --bg: #000000;
+      --card: #1C1C1E;
+      --text: #F2F2F7;
+      --muted: #8E8E93;
       --border: rgba(255, 255, 255, 0.1);
-      --accent: #3898ff;
-      --accent-soft: rgba(56, 152, 255, 0.18);
-      --gold: #f59e0b;
-      --green: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.18);
-      --red: #f87171;
-      --red-soft: rgba(248, 113, 113, 0.16);
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.16);
-      --cyan: #22d3ee;
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --glass: rgba(28, 28, 30, 0.86);
+      --accent: #0A84FF;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text);
+      overflow-x: hidden;
+      width: 100%;
+      min-height: 100%;
       -webkit-font-smoothing: antialiased;
     }
+    .ios-glass {
+      background: var(--glass);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+    .pt-safe { padding-top: max(12px, env(safe-area-inset-top)); }
+    .pb-safe { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    .pb-page { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    .app-shell {
-      display: flex; flex-direction: column; width: 100%; height: 100%;
-      padding-top: var(--safe-top);
-    }
-
-    /* Header */
-    .topbar {
-      flex-shrink: 0; z-index: 40;
-      background: var(--surface-glass);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 14px 10px;
-    }
-    .topbar-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-icon {
-      width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
-    }
-    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
-    .brand-sub { font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .gps-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      height: 34px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 600;
-      cursor: pointer; flex-shrink: 0;
-    }
-    .gps-pill.active { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-    .gps-pill.sim { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
-    .gps-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-2); }
-    .gps-pill.active .gps-dot { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-    .gps-pill.sim .gps-dot { background: var(--amber); }
-
-    .day-bar {
-      display: flex; align-items: center; gap: 8px; margin-top: 9px;
-    }
-    .seg-control {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex: 1;
-      background: var(--surface-2); padding: 3px; border-radius: 11px; border: 1px solid var(--border);
-    }
-    .seg-btn {
-      border: 0; background: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 600;
-      padding: 7px 4px; border-radius: 8px; cursor: pointer; transition: 0.15s;
-    }
-    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
-    .progress-chip {
-      font-size: 12px; font-weight: 700; color: var(--accent); min-width: 44px; text-align: right;
-    }
-    .progress-track {
-      height: 3px; background: var(--border); border-radius: 99px; margin-top: 8px; overflow: hidden;
-    }
-    .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.25s ease; }
-
-    /* Main Views */
-    .main-area {
-      flex: 1; position: relative; overflow: hidden; min-height: 0;
-    }
-    .view {
-      position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      padding: 12px 14px calc(var(--nav-h) + var(--safe-bottom) + 74px);
-      display: none;
-    }
-    .view.active { display: block; }
-    .view.map-view { padding: 0; overflow: hidden; }
-
-    /* Alerts & Banners */
-    .banner {
-      display: flex; align-items: flex-start; gap: 10px;
-      padding: 11px 12px; border-radius: 13px; margin-bottom: 10px; font-size: 13px; line-height: 1.38;
-      border: 1px solid var(--border); background: var(--surface);
-    }
-    .banner.warn { background: var(--amber-soft); border-color: rgba(217,119,6,0.28); }
-    .banner.info { background: var(--accent-soft); border-color: rgba(0,122,255,0.25); }
-    .banner.ok { background: var(--green-soft); border-color: rgba(22,163,74,0.28); }
-    .banner-body { flex: 1; min-width: 0; }
-    .banner-title { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
-    .banner-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
-
-    /* Action Toolbar */
-    .toolbar {
-      display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .toolbar::-webkit-scrollbar { display: none; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 38px; padding: 0 13px; border-radius: 11px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600;
-      cursor: pointer; white-space: nowrap; text-decoration: none;
-    }
-    .btn:active { transform: scale(0.98); opacity: 0.88; }
-    .btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
-    .btn.soft { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-    .btn.ok { background: var(--green); color: #fff; border-color: transparent; }
-    .btn.danger { background: var(--red-soft); color: var(--red); border-color: transparent; }
-    .btn.sm { min-height: 32px; padding: 0 10px; font-size: 12px; border-radius: 9px; }
-
-    /* Stop Cards */
-    .stop-list { display: flex; flex-direction: column; gap: 9px; }
-    .leg-connector {
-      display: flex; align-items: center; gap: 8px; padding: 0 10px 2px 20px;
-      font-size: 11.5px; color: var(--text-2);
-    }
-    .leg-line { width: 2px; height: 14px; background: var(--border); border-radius: 2px; }
-
-    .stop-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      box-shadow: 0 2px 8px rgba(15,23,42,0.04); transition: border-color 0.15s, opacity 0.15s;
+    /* Leaflet & Map */
+    #mapContainer {
+      width: 100%;
+      height: calc(100dvh - 185px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      min-height: 410px;
       position: relative;
+      z-index: 1;
+      background: #DCE7F2;
     }
-    .stop-card.next-stop { border-color: var(--accent); box-shadow: 0 4px 16px var(--accent-soft); }
-    .stop-card.done { opacity: 0.68; }
-    .stop-card.dragging { opacity: 0.92; box-shadow: var(--shadow); z-index: 50; border-color: var(--accent); }
+    html.dark #mapContainer { background: #141B26; }
+    .leaflet-control-attribution { font-size: 9px !important; opacity: 0.75; }
 
-    .stop-main {
-      display: flex; align-items: center; gap: 10px; padding: 11px 10px 11px 10px;
-    }
-    .check-btn {
-      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
-      border: 2px solid var(--border); background: transparent; color: #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
-      cursor: pointer;
-    }
-    .stop-card.done .check-btn { background: var(--green); border-color: var(--green); }
-    .stop-card.next-stop:not(.done) .check-btn { border-color: var(--accent); }
+    /* Drag handle */
+    .drag-handle { touch-action: none; cursor: grab; }
+    .drag-handle:active { cursor: grabbing; }
+    .dragging-card { opacity: 0.65; transform: scale(0.985); box-shadow: 0 10px 28px rgba(0,0,0,0.18); }
 
-    .stop-info { flex: 1; min-width: 0; cursor: pointer; }
-    .stop-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .stop-idx {
-      font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px;
-      background: var(--surface-2); color: var(--text-2);
+    /* GPS Pulse */
+    @keyframes gpsPulse {
+      0% { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(2.6); opacity: 0; }
     }
-    .stop-card.next-stop .stop-idx { background: var(--accent); color: #fff; }
-    .stop-time { font-size: 12px; font-weight: 700; color: var(--accent); }
-    .tag {
-      font-size: 10.5px; font-weight: 600; padding: 2px 6px; border-radius: 6px;
-      background: var(--surface-2); color: var(--text-2);
-    }
-    .tag.free { background: var(--green-soft); color: var(--green); }
-    .tag.lock { background: var(--amber-soft); color: var(--amber); }
-    .tag.audio { background: var(--accent-soft); color: var(--accent); }
-
-    .stop-title {
-      font-size: 15px; font-weight: 700; margin-top: 3px; line-height: 1.25;
-      letter-spacing: -0.01em;
-    }
-    .stop-card.done .stop-title { text-decoration: line-through; }
-    .stop-meta {
-      font-size: 12px; color: var(--text-2); margin-top: 3px;
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-
-    .drag-handle {
-      width: 34px; height: 44px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      color: var(--text-2); cursor: grab; touch-action: none; user-select: none;
-      font-size: 18px; border-radius: 10px;
-    }
-    .drag-handle:active { background: var(--surface-2); cursor: grabbing; }
-
-    .stop-details {
-      display: none; padding: 0 12px 12px; border-top: 1px solid var(--border);
-      font-size: 13px; color: var(--text-2); line-height: 1.45;
-    }
-    .stop-card.expanded .stop-details { display: block; }
-    .detail-block { margin-top: 10px; }
-    .detail-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); margin-bottom: 3px; }
-    .detail-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-
-    /* Map View */
-    #map { width: 100%; height: 100%; background: #d6e4f0; }
-    .map-fabs {
-      position: absolute; right: 12px; top: 12px; z-index: 500;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .fab {
-      width: 44px; height: 44px; border-radius: 13px; border: 1px solid var(--border);
-      background: var(--surface-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      color: var(--text); font-size: 18px; display: flex; align-items: center; justify-content: center;
-      box-shadow: var(--shadow); cursor: pointer;
-    }
-    .fab.active { background: var(--accent); color: #fff; border-color: transparent; }
-    .fab.sim-on { background: var(--amber); color: #fff; border-color: transparent; }
-
-    .map-badge {
-      position: absolute; left: 12px; top: 12px; z-index: 500;
-      background: var(--surface-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 11px; padding: 7px 10px;
-      font-size: 11.5px; font-weight: 600; max-width: calc(100% - 82px);
-      box-shadow: var(--shadow);
-    }
-
-    /* Bottom Sheet */
-    .bottom-sheet {
-      position: absolute; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-bottom));
-      z-index: 550; background: var(--surface-glass);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border-top: 1px solid var(--border); border-radius: 20px 20px 0 0;
-      box-shadow: 0 -8px 28px rgba(0,0,0,0.18);
-      transition: max-height 0.25s ease;
-      max-height: 158px; overflow: hidden; display: flex; flex-direction: column;
-    }
-    .bottom-sheet.expanded { max-height: 62%; }
-    .sheet-grab {
-      padding: 8px 0 4px; display: flex; justify-content: center; cursor: pointer; flex-shrink: 0;
-    }
-    .sheet-bar { width: 38px; height: 4px; border-radius: 99px; background: var(--border); }
-    .sheet-content { padding: 4px 15px 14px; overflow-y: auto; }
-    .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-    .sheet-title { font-size: 16px; font-weight: 700; line-height: 1.25; }
-    .sheet-sub { font-size: 12.5px; color: var(--text-2); margin-top: 3px; }
-
-    /* Audio Tab & Mini Player */
-    .mini-player {
-      position: fixed; left: 12px; right: 12px;
-      bottom: calc(var(--nav-h) + var(--safe-bottom) + 8px);
-      z-index: 700; background: var(--surface); border: 1px solid var(--accent);
-      border-radius: 15px; padding: 9px 12px; box-shadow: var(--shadow);
-      display: none; align-items: center; gap: 10px;
-    }
-    .mini-player.visible { display: flex; }
-    .mp-info { flex: 1; min-width: 0; }
-    .mp-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mp-status { font-size: 11px; color: var(--accent); }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
-    }
-    .card-title { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
-    .card-sub { font-size: 12.5px; color: var(--text-2); margin: 0 0 10px; line-height: 1.4; }
-
-    .transcript-box {
-      background: var(--surface-2); border-radius: 12px; padding: 11px; margin-top: 10px;
-      font-size: 13.5px; line-height: 1.55; max-height: 220px; overflow-y: auto;
-    }
-    .t-sent { transition: background 0.15s, color 0.15s; border-radius: 4px; padding: 1px 2px; }
-    .t-sent.speaking { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-
-    .audio-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 11px 0; border-bottom: 1px solid var(--border);
-    }
-    .audio-item:last-child { border-bottom: 0; padding-bottom: 0; }
-
-    /* Sub-tabs inside Más */
-    .pill-tabs {
-      display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .pill-tabs::-webkit-scrollbar { display: none; }
-    .pill-tab {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
-      border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; white-space: nowrap;
-    }
-    .pill-tab.active { background: var(--accent); color: #fff; border-color: transparent; }
-
-    /* Forms & Inputs */
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 4px; }
-    .input, select, textarea {
-      width: 100%; min-height: 40px; padding: 8px 11px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      font-family: inherit; font-size: 14px;
-    }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-    /* Gallery & QR */
-    .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .photo-card {
-      background: var(--surface-2); border-radius: 12px; overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .photo-card img { width: 100%; height: 120px; object-fit: cover; display: block; cursor: pointer; }
-    .photo-cap { padding: 7px 8px; font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-
-    /* Diagnostics */
-    .diag-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
-    }
-    .diag-row:last-child { border-bottom: 0; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .badge.ok { background: var(--green-soft); color: var(--green); }
-    .badge.warn { background: var(--amber-soft); color: var(--amber); }
-    .badge.err { background: var(--red-soft); color: var(--red); }
-
-    /* Bottom Navigation (4 tabs) */
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 800;
-      height: calc(var(--nav-h) + var(--safe-bottom));
-      padding-bottom: var(--safe-bottom);
-      background: var(--surface-glass);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-    }
-    .nav-btn {
-      border: 0; background: transparent; color: var(--text-2);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      font-size: 11px; font-weight: 600; cursor: pointer;
-    }
-    .nav-btn.active { color: var(--accent); }
-    .nav-ico { font-size: 20px; line-height: 1; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 950; background: rgba(0,0,0,0.6);
-      display: none; align-items: flex-end; justify-content: center;
-      padding: 12px; padding-bottom: calc(12px + var(--safe-bottom));
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto;
-      background: var(--surface); border-radius: 20px; padding: 16px;
-      box-shadow: var(--shadow);
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .qr-fullscreen {
-      position: fixed; inset: 0; z-index: 1000; background: #ffffff; color: #111;
-      display: none; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px;
-    }
-    .qr-fullscreen.open { display: flex; }
-    .qr-fullscreen img { max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 12px; }
-
-    /* Toast */
-    .toast {
-      position: fixed; top: calc(var(--safe-top) + 12px); left: 50%; transform: translateX(-50%);
-      z-index: 1100; background: #111827; color: #fff; padding: 10px 15px; border-radius: 999px;
-      font-size: 13px; font-weight: 600; box-shadow: var(--shadow);
-      display: none; align-items: center; gap: 8px; max-width: 90%;
-    }
-    .toast.show { display: flex; }
-
-    /* Custom Leaflet Markers */
-    .pin {
-      width: 30px; height: 30px; border-radius: 50%;
-      background: #1f2937; color: #fff; border: 2.5px solid #fff;
-      font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
-    }
-    .pin.next { background: #007aff; transform: scale(1.14); }
-    .pin.done { background: #16a34a; opacity: 0.85; }
-    .pin.lock { border-color: #f59e0b; }
-    .pin.home { background: #b91c1c; font-size: 13px; }
-    .pin.transit { background: #6d28d9; width: 26px; height: 26px; font-size: 10px; }
-    .user-dot {
-      width: 18px; height: 18px; border-radius: 50%; background: #007aff;
-      border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(0,122,255,0.28);
+    .gps-pulse-ring {
+      position: absolute; inset: 0; border-radius: 9999px;
+      background: rgba(10, 132, 255, 0.45);
+      animation: gpsPulse 2s ease-out infinite;
     }
   </style>
 </head>
-<body>
-  <div class="app-shell">
-    <!-- HEADER -->
-    <header class="topbar">
-      <div class="topbar-row">
-        <div class="brand">
-          <img id="headerIcon" class="brand-icon" alt="BCN Navidad" />
-          <div style="min-width:0">
-            <div class="brand-title">BCN & Montserrat</div>
-            <div class="brand-sub" id="headerSub">Lun 7 · Ruta 100 % gratis · Base Sant Adrià</div>
+<body class="select-none">
+
+  <!-- GLOBAL ERROR BANNER (Nunca pantalla blanca silenciosa) -->
+  <div id="globalErrorBanner" class="hidden fixed top-2 left-3 right-3 z-50 bg-red-600 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl shadow-lg flex items-center justify-between gap-2">
+    <span id="globalErrorText">Aviso del sistema</span>
+    <button onclick="document.getElementById('globalErrorBanner').classList.add('hidden')" class="px-2 py-1 bg-white/20 rounded-lg font-bold">OK</button>
+  </div>
+
+  <!-- TOP iOS HEADER -->
+  <header class="sticky top-0 z-30 ios-glass border-b border-black/[0.08] dark:border-white/[0.1] pt-safe">
+    <div class="max-w-3xl mx-auto px-4 pb-2.5 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- LOGO SVG INLINE INFALIBLE (40x40) -->
+          <div class="w-10 h-10 rounded-[11px] overflow-hidden shadow-sm border border-black/10 dark:border-white/15 shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bcnBg1" x1="0%" y1="0%" x2="25%" y2="100%">
+                  <stop offset="0%" stop-color="#0B1B3B" />
+                  <stop offset="55%" stop-color="#142C5E" />
+                  <stop offset="100%" stop-color="#1E3A8A" />
+                </linearGradient>
+                <radialGradient id="starGlow1" cx="50%" cy="27%" r="36%">
+                  <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.7" />
+                  <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="towerMain1" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="45%" stop-color="#DBEAFE" />
+                  <stop offset="100%" stop-color="#1E3A8A" />
+                </linearGradient>
+              </defs>
+              <rect width="100" height="100" fill="url(#bcnBg1)" />
+              <rect width="100" height="100" fill="url(#starGlow1)" />
+              <!-- Torres laterales -->
+              <path d="M18,100 Q22,68 25,52 Q27,48 29,52 Q32,68 36,100 Z" fill="#BFDBFE" fill-opacity="0.42" />
+              <path d="M64,100 Q68,68 71,52 Q73,48 75,52 Q78,68 82,100 Z" fill="#BFDBFE" fill-opacity="0.42" />
+              <!-- Torres medias -->
+              <path d="M29,100 Q33,62 36,44 Q38,40 40,44 Q43,62 47,100 Z" fill="#DBEAFE" fill-opacity="0.68" />
+              <path d="M53,100 Q57,62 60,44 Q62,40 64,44 Q67,62 71,100 Z" fill="#DBEAFE" fill-opacity="0.68" />
+              <!-- Torre central -->
+              <path d="M37,100 Q43,56 47,36 Q50,31 53,36 Q57,56 63,100 Z" fill="url(#towerMain1)" />
+              <!-- Estrella navideña dorada de 12 puntas -->
+              <polygon fill="#FDE68A" stroke="#F59E0B" stroke-width="0.9"
+                points="50,12 51.8,20.3 57.5,14 55,22 63,19.5 56.7,25.2 65,27 56.7,28.8 63,34.5 55,32 57.5,40 51.8,33.7 50,42 48.2,33.7 42.5,40 45,32 37,34.5 43.3,28.8 35,27 43.3,25.2 37,19.5 45,22 42.5,14 48.2,20.3" />
+              <circle cx="50" cy="27" r="3.4" fill="#FFFBEB" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-[17px] font-bold tracking-tight leading-tight truncate">BCN & Montserrat</h1>
+            <p id="headerSubtitle" class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] truncate">Lunes 7 dic · Ruta 100 % Gratis</p>
           </div>
         </div>
-        <button id="gpsPill" class="gps-pill" aria-label="Cambiar modo GPS">
-          <span class="gps-dot"></span>
+        <!-- GPS Mode Pill -->
+        <button onclick="cycleGpsMode()" id="gpsPillBtn" class="min-h-[36px] px-3 py-1 rounded-full bg-black/[0.06] dark:bg-white/[0.12] text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition shrink-0">
+          <span id="gpsDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="gpsPillText">GPS: Eco</span>
         </button>
       </div>
-      <div class="day-bar">
-        <div class="seg-control" role="tablist">
-          <button class="seg-btn" data-day="dom6">Dom 6 ✓</button>
-          <button class="seg-btn active" data-day="lun7">Lun 7</button>
-          <button class="seg-btn" data-day="mar8">Mar 8</button>
+
+      <!-- Day Switcher + Progress -->
+      <div class="flex items-center gap-2">
+        <div class="flex-1 grid grid-cols-3 p-0.5 rounded-xl bg-black/[0.06] dark:bg-white/[0.1]">
+          <button onclick="selectDay(1)" id="dayBtn-1" class="min-h-[34px] rounded-[10px] text-xs font-semibold transition">Dom 6 ✓</button>
+          <button onclick="selectDay(2)" id="dayBtn-2" class="min-h-[34px] rounded-[10px] text-xs font-semibold transition">Lun 7</button>
+          <button onclick="selectDay(3)" id="dayBtn-3" class="min-h-[34px] rounded-[10px] text-xs font-semibold transition">Mar 8</button>
         </div>
-        <div class="progress-chip" id="progressText">0/8</div>
+        <div class="text-right shrink-0 min-w-[42px]">
+          <span id="progressCount" class="text-xs font-bold text-[#007AFF] dark:text-[#0A84FF]">0/8</span>
+        </div>
       </div>
-      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
-    </header>
-
-    <!-- MAIN -->
-    <main class="main-area">
-      <!-- TAB 1: RUTA -->
-      <section id="view-ruta" class="view active">
-        <div id="alertsBox"></div>
-        <div class="toolbar">
-          <button class="btn soft" id="btnOptimize">✨ Optimizar desde mi GPS</button>
-          <button class="btn" id="btnAddStop">+ Añadir parada</button>
-          <button class="btn" id="btnOpenMap">🗺️ Ver en mapa</button>
-        </div>
-        <div id="stopList" class="stop-list"></div>
-      </section>
-
-      <!-- TAB 2: MAPA -->
-      <section id="view-mapa" class="view map-view">
-        <div id="map"></div>
-        <div class="map-badge" id="mapStatusBadge">Calculando ruta real...</div>
-        <div class="map-fabs">
-          <button class="fab" id="fabCenterGps" title="Centrar en mi ubicación">📍</button>
-          <button class="fab" id="fabFitRoute" title="Encuadrar ruta del día">⤢</button>
-          <button class="fab" id="fabLayer" title="Cambiar capa del mapa">🗺️</button>
-          <button class="fab active" id="fabTransit" title="Mostrar/ocultar base y estaciones">🚆</button>
-          <button class="fab" id="fabSim" title="Simular ubicación tocando el mapa">🎯</button>
-        </div>
-        <div class="bottom-sheet" id="mapSheet">
-          <div class="sheet-grab" id="sheetGrab"><div class="sheet-bar"></div></div>
-          <div class="sheet-content" id="sheetContent"></div>
-        </div>
-      </section>
-
-      <!-- TAB 3: AUDIOGUÍA -->
-      <section id="view-audio" class="view">
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <h2 class="card-title" style="margin:0;">🎧 Audioguía Inteligente</h2>
-            <span class="tag audio" id="radarStateTag">Radar 150 m: ON</span>
-          </div>
-          <p class="card-sub" style="margin-top:6px;">
-            Lee frase a frase con pausas naturales y resalta el texto en vivo. Si activas el GPS, te avisa al pasar a menos de 150 m de cada punto.
-          </p>
-          <div class="row-2">
-            <div class="field">
-              <label for="voiceSelect">Voz en español</label>
-              <select id="voiceSelect"></select>
-            </div>
-            <div class="field">
-              <label for="rateSelect">Velocidad</label>
-              <select id="rateSelect">
-                <option value="0.88">0.88× (Pausada)</option>
-                <option value="0.98" selected>0.98× (Natural)</option>
-                <option value="1.12">1.12× (Ágil)</option>
-                <option value="1.25">1.25× (Rápida)</option>
-              </select>
-            </div>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <button class="btn soft sm" id="btnTestVoice">▶ Probar voz</button>
-            <button class="btn sm" id="btnToggleRadar">📡 Radar proximidad</button>
-            <button class="btn sm" id="btnToggleChime">🔔 Tono inicio: ON</button>
-          </div>
-          <div class="banner info" style="margin-top:10px;margin-bottom:0;">
-            <div class="banner-body">
-              <div class="banner-title">Truco iPhone para voz de estudio gratis</div>
-              En tu iPhone ve a <b>Ajustes → Accesibilidad → Contenido leído → Voces → Español (España)</b> y descarga <b>Mónica (Mejorada)</b> o <b>Jorge (Mejorada)</b>. Al reabrir la app se selecciona automáticamente.
-            </div>
-          </div>
-        </div>
-
-        <div class="card" id="activeAudioCard" style="display:none;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <strong id="activeAudioTitle" style="font-size:15px;"></strong>
-            <div style="display:flex;gap:6px;">
-              <button class="btn primary sm" id="btnPlayPauseMain">⏸ Pausar</button>
-              <button class="btn sm" id="btnStopMain">■</button>
-            </div>
-          </div>
-          <div class="transcript-box" id="transcriptBox"></div>
-        </div>
-
-        <div class="card">
-          <h3 class="card-title">Guiones disponibles</h3>
-          <div id="audioCatalog"></div>
-        </div>
-      </section>
-
-      <!-- TAB 4: MÁS -->
-      <section id="view-mas" class="view">
-        <div class="pill-tabs" id="masTabs">
-          <button class="pill-tab active" data-sub="extras">🍽️ Comida & Extras</button>
-          <button class="pill-tab" data-sub="gastos">💶 Gastos</button>
-          <button class="pill-tab" data-sub="boveda">🎟️ QR & Fotos</button>
-          <button class="pill-tab" data-sub="ajustes">⚙️ Ajustes & iOS</button>
-        </div>
-
-        <!-- Sub: Comida y Extras -->
-        <div id="sub-extras" class="sub-pane">
-          <div class="card">
-            <h3 class="card-title">🍽️ Comer bien hoy lunes (abiertos)</h3>
-            <p class="card-sub">Pulsa «Añadir a hoy» para insertarlo directamente en tu ruta y recalcular el mapa.</p>
-            <div id="foodList"></div>
-          </div>
-          <div class="card">
-            <h3 class="card-title">✨ Extras 100 % gratis (sin entrada)</h3>
-            <p class="card-sub">Si os sobra tiempo hoy lunes, añadid cualquiera a un toque.</p>
-            <div id="freeExtrasList"></div>
-          </div>
-        </div>
-
-        <!-- Sub: Gastos -->
-        <div id="sub-gastos" class="sub-pane" style="display:none;">
-          <div class="card" id="expenseSummary"></div>
-          <div class="card">
-            <h3 class="card-title">Añadir gasto</h3>
-            <div class="field"><label>Concepto</label><input class="input" id="expTitle" placeholder="Ej. Comida en Gràcia / T-familiar" /></div>
-            <div class="row-2">
-              <div class="field"><label>Importe (€)</label><input class="input" id="expAmount" type="number" step="0.01" min="0" placeholder="0.00" /></div>
-              <div class="field"><label>Categoría</label>
-                <select id="expCat">
-                  <option value="Comida">Comida</option>
-                  <option value="Transporte">Transporte</option>
-                  <option value="Parking">Parking</option>
-                  <option value="Compras">Compras</option>
-                  <option value="Entradas">Entradas</option>
-                </select>
-              </div>
-            </div>
-            <div class="field"><label>Pagado por</label>
-              <select id="expPayer">
-                <option value="A">Persona A</option>
-                <option value="B">Persona B</option>
-                <option value="split">A medias (50/50)</option>
-              </select>
-            </div>
-            <button class="btn primary" id="btnAddExp" style="width:100%;">Guardar gasto</button>
-          </div>
-          <div class="card">
-            <h3 class="card-title">Movimientos</h3>
-            <div id="expenseList"></div>
-          </div>
-        </div>
-
-        <!-- Sub: Bóveda QR y Fotos -->
-        <div id="sub-boveda" class="sub-pane" style="display:none;">
-          <div class="card">
-            <h3 class="card-title">🎟️ Bóveda de Billetes / QR (IndexedDB)</h3>
-            <p class="card-sub">Guarda capturas de T-mobilitat, reservas o parking para abrirlas a pantalla completa sin buscar en WhatsApp.</p>
-            <div class="row-2" style="margin-bottom:8px;">
-              <input class="input" id="qrLabel" placeholder="Nombre (ej. Parking Montserrat)" />
-              <label class="btn primary" style="cursor:pointer;">+ Subir QR<input type="file" id="qrInput" accept="image/*" hidden /></label>
-            </div>
-            <div id="qrList" class="photo-grid"></div>
-          </div>
-          <div class="card">
-            <h3 class="card-title">📸 Álbum del viaje (sin EXIF)</h3>
-            <p class="card-sub">Las fotos se recomprimen a 1400 px eliminando metadatos privados y se guardan en IndexedDB.</p>
-            <div class="row-2" style="margin-bottom:8px;">
-              <input class="input" id="photoLabel" placeholder="Pie de foto (opcional)" />
-              <label class="btn soft" style="cursor:pointer;">+ Subir foto<input type="file" id="photoInput" accept="image/*" hidden /></label>
-            </div>
-            <div id="photoList" class="photo-grid"></div>
-          </div>
-        </div>
-
-        <!-- Sub: Ajustes -->
-        <div id="sub-ajustes" class="sub-pane" style="display:none;">
-          <div class="card">
-            <h3 class="card-title">Apariencia y GPS</h3>
-            <div class="row-2">
-              <div class="field">
-                <label>Tema</label>
-                <select id="themeSelect">
-                  <option value="auto">Automático (iOS)</option>
-                  <option value="light">Claro</option>
-                  <option value="dark">Oscuro</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Modo GPS (batería)</label>
-                <select id="gpsModeSelect">
-                  <option value="eco">Eco (cada 60 s)</option>
-                  <option value="precise">Preciso (tiempo real)</option>
-                  <option value="manual">Pausado / Manual</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <img id="previewIcon" style="width:56px;height:56px;border-radius:14px;box-shadow:var(--shadow);" alt="Icono iOS" />
-              <div>
-                <h3 class="card-title" style="margin:0;">📲 Instalar en iPhone</h3>
-                <p class="card-sub" style="margin:3px 0 0;">Abre la URL en <b>Safari → Compartir → Añadir a la pantalla de inicio</b>. Si el GPS no responde: <i>Ajustes → Privacidad → Localización → Sitios web de Safari → Al usar la app</i>.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">Copia de seguridad (JSON)</h3>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button class="btn" id="btnExport">⬇ Exportar JSON</button>
-              <label class="btn" style="cursor:pointer;">⬆ Importar JSON<input type="file" id="importInput" accept="application/json" hidden /></label>
-              <button class="btn danger" id="btnReset">↺ Restaurar itinerario</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <h3 class="card-title" style="margin:0;">🩺 Autodiagnóstico real</h3>
-              <button class="btn soft sm" id="btnRunDiag">Ejecutar</button>
-            </div>
-            <div id="diagResults"><span class="card-sub">Pulsa «Ejecutar» para verificar almacenamiento, GPS, tiles, OSRM y seguridad.</span></div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- FLOATING AUDIO MINI PLAYER -->
-    <div id="miniPlayer" class="mini-player">
-      <div class="mp-info">
-        <div class="mp-title" id="mpTitle">Audioguía</div>
-        <div class="mp-status" id="mpStatus">Reproduciendo...</div>
+      <div class="w-full h-1.5 rounded-full bg-black/[0.07] dark:bg-white/[0.1] overflow-hidden">
+        <div id="progressBar" class="h-full bg-[#007AFF] dark:bg-[#0A84FF] rounded-full transition-all duration-300" style="width: 0%"></div>
       </div>
-      <button class="btn primary sm" id="mpToggle">⏸</button>
-      <button class="btn sm" id="mpStop">✕</button>
     </div>
+  </header>
 
-    <!-- BOTTOM NAV -->
-    <nav class="bottom-nav" aria-label="Navegación principal">
-      <button class="nav-btn active" data-tab="ruta"><span class="nav-ico">🧭</span><span>Ruta</span></button>
-      <button class="nav-btn" data-tab="mapa"><span class="nav-ico">🗺️</span><span>Mapa</span></button>
-      <button class="nav-btn" data-tab="audio"><span class="nav-ico">🎧</span><span>Audioguía</span></button>
-      <button class="nav-btn" data-tab="mas"><span class="nav-ico">✨</span><span>Más</span></button>
-    </nav>
-  </div>
+  <!-- MAIN CONTENT -->
+  <main class="max-w-3xl mx-auto">
 
-  <!-- MODAL ADD/EDIT STOP -->
-  <div id="stopModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="modalTitle" style="margin:0;font-size:17px;">Añadir parada</h3>
-        <button class="btn sm" id="btnCloseModal">Cerrar</button>
+    <!-- ==================== TAB 1: RUTA ==================== -->
+    <section id="tab-ruta" class="px-4 py-3.5 space-y-3 pb-page">
+      <!-- Quick Action Bar -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button onclick="optimizeByGps()" class="min-h-[44px] px-3.5 rounded-xl bg-[#007AFF]/10 dark:bg-[#0A84FF]/20 text-[#007AFF] dark:text-[#64B5FF] text-xs font-semibold shrink-0 active:scale-95 transition">
+          ✨ Optimizar desde mi GPS
+        </button>
+        <button onclick="openAddStopModal()" class="min-h-[44px] px-3.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] text-xs font-semibold shrink-0 active:scale-95 transition">
+          + Añadir parada
+        </button>
+        <button onclick="restoreActiveDay()" class="min-h-[44px] px-3.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] text-xs font-semibold text-[#6E6E73] dark:text-[#AEAEB2] shrink-0 active:scale-95 transition">
+          ↺ Restaurar día
+        </button>
       </div>
-      <input type="hidden" id="editStopId" />
-      <div class="field">
-        <label>Buscar lugar (OpenStreetMap gratuito)</label>
-        <div style="display:flex;gap:6px;">
-          <input class="input" id="geoSearchInput" placeholder="Ej. Mercat de la Boqueria, Barcelona" />
-          <button class="btn soft" id="btnGeoSearch">Buscar</button>
+
+      <!-- Critical Alert Banner (e.g. Montserrat 10:30–12:00) -->
+      <div id="dayAlertBanner" class="hidden rounded-2xl p-3 bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-medium leading-relaxed"></div>
+
+      <!-- Stops List -->
+      <div id="stopsList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 2: MAPA ==================== -->
+    <section id="tab-mapa" class="hidden relative">
+      <div id="mapContainer"></div>
+
+      <!-- Map Offline / Error Fallback -->
+      <div id="mapFallbackBox" class="hidden absolute inset-0 z-20 bg-[#F2F2F7] dark:bg-[#111] flex flex-col items-center justify-center p-6 text-center space-y-3">
+        <div class="text-3xl">🗺️</div>
+        <h3 class="text-sm font-bold">Mapa sin conexión</h3>
+        <p class="text-xs text-[#6E6E73] dark:text-[#8E8E93] max-w-xs">No se pudo cargar la librería del mapa (sin red). La pestaña Ruta, Audioguía y Gastos siguen funcionando al 100 % offline.</p>
+        <button onclick="initMap(true)" class="min-h-[44px] px-4 rounded-xl bg-[#007AFF] text-white text-xs font-bold">Reintentar mapa</button>
+      </div>
+
+      <!-- Route Mode Pill (top-left) -->
+      <div id="mapRouteBadge" class="absolute top-3 left-3 z-[400] ios-glass px-3 py-1.5 rounded-full text-[11px] font-semibold border border-black/[0.08] dark:border-white/[0.12] shadow-sm">
+        Ruta lista
+      </div>
+
+      <!-- Simulating GPS Indicator -->
+      <div id="simBanner" class="hidden absolute top-12 left-3 z-[400] bg-amber-500 text-black px-3 py-1 rounded-full text-[11px] font-bold shadow">
+        Toca el mapa para simular tu GPS
+      </div>
+
+      <!-- Floating Map Controls (right) -->
+      <div class="absolute top-3 right-3 z-[400] flex flex-col gap-2">
+        <button onclick="centerOnUser()" title="Centrar en mi GPS" class="w-11 h-11 rounded-full ios-glass border border-black/[0.08] dark:border-white/[0.12] shadow flex items-center justify-center text-base active:scale-95">📍</button>
+        <button onclick="fitRouteBounds()" title="Encuadrar ruta" class="w-11 h-11 rounded-full ios-glass border border-black/[0.08] dark:border-white/[0.12] shadow flex items-center justify-center text-base active:scale-95">⛶</button>
+        <button onclick="cycleMapLayer()" title="Cambiar capa" class="w-11 h-11 rounded-full ios-glass border border-black/[0.08] dark:border-white/[0.12] shadow flex items-center justify-center text-base active:scale-95">🗺️</button>
+        <button onclick="toggleTransitLayer()" id="btnTransitToggle" title="Estaciones R1/L2/T4" class="w-11 h-11 rounded-full bg-[#007AFF] text-white shadow flex items-center justify-center text-base active:scale-95">🚆</button>
+        <button onclick="toggleSimMode()" id="btnSimToggle" title="Simular GPS" class="w-11 h-11 rounded-full ios-glass border border-black/[0.08] dark:border-white/[0.12] shadow flex items-center justify-center text-base active:scale-95">🎯</button>
+      </div>
+
+      <!-- Interactive Bottom Sheet -->
+      <div id="mapBottomSheet" class="hidden absolute left-2.5 right-2.5 bottom-2 z-[450] bg-white dark:bg-[#1C1C1E] rounded-2xl shadow-2xl border border-black/[0.08] dark:border-white/[0.12] p-3.5 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div id="bsTime" class="text-[11px] font-bold text-[#007AFF] dark:text-[#0A84FF]"></div>
+            <h3 id="bsTitle" class="text-[15px] font-bold leading-snug truncate"></h3>
+            <p id="bsMeta" class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] mt-0.5"></p>
+          </div>
+          <button onclick="closeBottomSheet()" class="w-9 h-9 rounded-full bg-black/[0.06] dark:bg-white/[0.1] flex items-center justify-center text-xs font-bold shrink-0">✕</button>
         </div>
-        <div id="geoResults" style="margin-top:6px;"></div>
+        <p id="bsNotes" class="text-xs text-[#6E6E73] dark:text-[#AEAEB2] leading-relaxed line-clamp-2"></p>
+        <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+          <button onclick="bsToggleVisited()" id="bsCheckBtn" class="min-h-[40px] rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold">✓ Hecho</button>
+          <button onclick="bsPlayAudio()" id="bsAudioBtn" class="min-h-[40px] rounded-xl bg-[#007AFF]/12 text-[#007AFF] dark:text-[#64B5FF] text-[11px] font-bold">🎧 Audio</button>
+          <a id="bsAppleLink" href="#" target="_blank" rel="noopener" class="min-h-[40px] rounded-xl bg-black/[0.06] dark:bg-white/[0.1] text-[11px] font-bold flex items-center justify-center">Apple</a>
+          <a id="bsGoogleLink" href="#" target="_blank" rel="noopener" class="min-h-[40px] rounded-xl bg-black/[0.06] dark:bg-white/[0.1] text-[11px] font-bold flex items-center justify-center">Google</a>
+        </div>
       </div>
-      <div class="field"><label>Nombre *</label><input class="input" id="fTitle" required /></div>
-      <div class="row-2">
-        <div class="field"><label>Hora</label><input class="input" id="fTime" placeholder="16:00" /></div>
-        <div class="field"><label>Coste aprox. (2 pers.)</label><input class="input" id="fCost" placeholder="Gratis" /></div>
+    </section>
+
+    <!-- ==================== TAB 3: AUDIOGUÍA ==================== -->
+    <section id="tab-audio" class="hidden px-4 py-3.5 space-y-3.5 pb-page">
+      <!-- Radar Proximidad -->
+      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-[14px] font-bold">Radar automático (&lt;150 m)</h2>
+          <p class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] mt-0.5">Avisa al pasar cerca de cada monumento.</p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+          <input type="checkbox" id="radarToggle" onchange="toggleRadar(this.checked)" class="sr-only peer" />
+          <div class="w-11 h-6 bg-black/15 dark:bg-white/20 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+        </label>
       </div>
-      <div class="row-2">
-        <div class="field"><label>Latitud</label><input class="input" id="fLat" type="number" step="0.00001" /></div>
-        <div class="field"><label>Longitud</label><input class="input" id="fLng" type="number" step="0.00001" /></div>
+
+      <!-- Voice Controls -->
+      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-[14px] font-bold">Voz en Español (iOS Safari)</h3>
+            <p class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">Lectura frase a frase con pausa de 220 ms</p>
+          </div>
+          <span id="voiceQualityBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#007AFF]/12 text-[#007AFF]">Auto</span>
+        </div>
+        <div class="flex gap-2">
+          <select id="voiceSelect" onchange="onSelectVoice(this.value)" class="flex-1 min-h-[44px] px-3 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-xs font-semibold truncate"></select>
+          <button onclick="testVoice()" class="min-h-[44px] px-3.5 rounded-xl bg-[#007AFF] text-white text-xs font-bold shrink-0 active:scale-95">Probar</button>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-[#6E6E73] dark:text-[#AEAEB2]">Velocidad de lectura</span>
+          <div class="flex gap-1.5">
+            <button onclick="setAudioRate(0.85)" id="rateBtn-085" class="min-h-[34px] px-3 rounded-lg text-xs font-bold bg-black/[0.06] dark:bg-white/[0.1]">0.85x</button>
+            <button onclick="setAudioRate(1)" id="rateBtn-1" class="min-h-[34px] px-3 rounded-lg text-xs font-bold bg-[#007AFF] text-white">1x</button>
+            <button onclick="setAudioRate(1.15)" id="rateBtn-115" class="min-h-[34px] px-3 rounded-lg text-xs font-bold bg-black/[0.06] dark:bg-white/[0.1]">1.15x</button>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.05] text-[11px] text-[#6E6E73] dark:text-[#AEAEB2] leading-relaxed">
+          <strong class="text-[#1C1C1E] dark:text-white">Activar voz ultra-natural gratis en iPhone:</strong> Ajustes → Accesibilidad → Contenido leído → Voces → Español → descarga <strong>Mónica (Mejorada)</strong> o <strong>Jorge (Mejorado)</strong>.
+        </div>
       </div>
-      <div class="field"><label>Notas / consejo</label><textarea class="input" id="fNotes" rows="2"></textarea></div>
-      <div class="field" style="display:flex;align-items:center;gap:8px;">
-        <input type="checkbox" id="fLocked" style="width:20px;height:20px;" />
-        <label for="fLocked" style="margin:0;">Bloquear hora (no mover al optimizar ruta)</label>
+
+      <!-- Active Transcript Box -->
+      <div id="audioTranscriptCard" class="hidden bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-[#007AFF]/30 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span id="transcriptTitle" class="text-xs font-bold text-[#007AFF] dark:text-[#0A84FF] truncate">Reproduciendo...</span>
+          <button onclick="stopAudio()" class="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-600 dark:text-red-400 text-[11px] font-bold">Detener</button>
+        </div>
+        <div id="transcriptLines" class="space-y-1 text-xs leading-relaxed max-h-44 overflow-y-auto"></div>
       </div>
-      <button class="btn primary" id="btnSaveStop" style="width:100%;">Guardar parada</button>
+
+      <!-- 12 Audioguides Catalog -->
+      <div id="audioList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 4: MÁS ==================== -->
+    <section id="tab-mas" class="hidden px-4 py-3.5 space-y-4 pb-page">
+
+      <!-- Comida abierta en lunes y Extras gratis a 1 toque -->
+      <div class="space-y-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[#6E6E73] dark:text-[#8E8E93] px-1">Comida (abierto lunes) y Extras gratis · 1 toque</h2>
+        <div id="extrasList" class="space-y-2"></div>
+      </div>
+
+      <!-- Control de Gastos entre 2 -->
+      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[15px] font-bold">Gastos compartidos (2 personas)</h2>
+          <span id="expTotalBadge" class="text-xs font-bold text-[#007AFF]">0,00 €</span>
+        </div>
+        <div id="expSettlement" class="p-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-xs font-medium"></div>
+        <div class="grid grid-cols-12 gap-2">
+          <input id="expDesc" type="text" placeholder="Concepto (ej. Tapas)" class="col-span-6 min-h-[44px] px-3 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-xs" />
+          <input id="expAmt" type="number" step="0.01" placeholder="€" class="col-span-3 min-h-[44px] px-2.5 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-xs" />
+          <select id="expPayer" class="col-span-3 min-h-[44px] px-1.5 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-xs font-semibold">
+            <option value="A">Pers. A</option>
+            <option value="B">Pers. B</option>
+            <option value="M">A medias</option>
+          </select>
+        </div>
+        <button onclick="addExpense()" class="w-full min-h-[44px] rounded-xl bg-[#007AFF] text-white text-xs font-bold active:scale-[0.99] transition">+ Añadir gasto</button>
+        <div id="expensesList" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Instalar en iPhone (Safari) con Logo SVG Inline 72x72 -->
+      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] space-y-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-[72px] h-[72px] rounded-[18px] overflow-hidden shadow-md border border-black/10 dark:border-white/15 shrink-0">
+            <svg viewBox="0 0 100 100" width="72" height="72" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bcnBg2" x1="0%" y1="0%" x2="25%" y2="100%">
+                  <stop offset="0%" stop-color="#0B1B3B" />
+                  <stop offset="55%" stop-color="#142C5E" />
+                  <stop offset="100%" stop-color="#1E3A8A" />
+                </linearGradient>
+                <radialGradient id="starGlow2" cx="50%" cy="27%" r="36%">
+                  <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.7" />
+                  <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="towerMain2" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="45%" stop-color="#DBEAFE" />
+                  <stop offset="100%" stop-color="#1E3A8A" />
+                </linearGradient>
+              </defs>
+              <rect width="100" height="100" fill="url(#bcnBg2)" />
+              <rect width="100" height="100" fill="url(#starGlow2)" />
+              <path d="M18,100 Q22,68 25,52 Q27,48 29,52 Q32,68 36,100 Z" fill="#BFDBFE" fill-opacity="0.42" />
+              <path d="M64,100 Q68,68 71,52 Q73,48 75,52 Q78,68 82,100 Z" fill="#BFDBFE" fill-opacity="0.42" />
+              <path d="M29,100 Q33,62 36,44 Q38,40 40,44 Q43,62 47,100 Z" fill="#DBEAFE" fill-opacity="0.68" />
+              <path d="M53,100 Q57,62 60,44 Q62,40 64,44 Q67,62 71,100 Z" fill="#DBEAFE" fill-opacity="0.68" />
+              <path d="M37,100 Q43,56 47,36 Q50,31 53,36 Q57,56 63,100 Z" fill="url(#towerMain2)" />
+              <polygon fill="#FDE68A" stroke="#F59E0B" stroke-width="0.9"
+                points="50,12 51.8,20.3 57.5,14 55,22 63,19.5 56.7,25.2 65,27 56.7,28.8 63,34.5 55,32 57.5,40 51.8,33.7 50,42 48.2,33.7 42.5,40 45,32 37,34.5 43.3,28.8 35,27 43.3,25.2 37,19.5 45,22 42.5,14 48.2,20.3" />
+              <circle cx="50" cy="27" r="3.4" fill="#FFFBEB" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-[15px] font-bold">Instalar en iPhone (Safari)</h3>
+            <p class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] mt-0.5">1. Abre esta URL en Safari<br/>2. Pulsa Compartir → «Añadir a pantalla de inicio»</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Apariencia y Backup JSON -->
+      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-black/[0.06] dark:border-white/[0.08] space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold">Tema visual</span>
+          <div class="flex gap-1 bg-black/[0.06] dark:bg-white/[0.1] p-0.5 rounded-xl">
+            <button onclick="setTheme('auto')" id="themeBtn-auto" class="min-h-[34px] px-3 rounded-lg text-xs font-semibold">Auto</button>
+            <button onclick="setTheme('light')" id="themeBtn-light" class="min-h-[34px] px-3 rounded-lg text-xs font-semibold">Claro</button>
+            <button onclick="setTheme('dark')" id="themeBtn-dark" class="min-h-[34px] px-3 rounded-lg text-xs font-semibold">Oscuro</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="exportBackup()" class="min-h-[44px] rounded-xl bg-black/[0.06] dark:bg-white/[0.1] text-xs font-bold">⬇ Exportar JSON</button>
+          <label class="min-h-[44px] rounded-xl bg-black/[0.06] dark:bg-white/[0.1] text-xs font-bold flex items-center justify-center cursor-pointer">
+            ⬆ Importar JSON
+            <input type="file" accept="application/json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+        <button onclick="factoryReset()" class="w-full min-h-[44px] rounded-xl bg-red-500/12 text-red-600 dark:text-red-400 text-xs font-bold">Restaurar datos de fábrica</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING MINI AUDIO PLAYER -->
+  <div id="miniPlayer" class="hidden fixed left-3 right-3 z-40 max-w-3xl mx-auto" style="bottom: calc(68px + env(safe-area-inset-bottom));">
+    <div class="bg-[#1C1C1E] text-white rounded-2xl px-3.5 py-2.5 shadow-2xl border border-white/10 flex items-center gap-2.5">
+      <button onclick="togglePlayPause()" id="mpPlayBtn" class="w-9 h-9 rounded-full bg-[#0A84FF] flex items-center justify-center text-sm font-bold shrink-0">⏸</button>
+      <div class="flex-1 min-w-0" onclick="switchTab('audio')">
+        <div id="mpTitle" class="text-xs font-bold truncate">Audioguía</div>
+        <div class="w-full h-1 bg-white/15 rounded-full mt-1 overflow-hidden">
+          <div id="mpProgress" class="h-full bg-[#0A84FF] transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+      <button onclick="stopAudio()" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold shrink-0">✕</button>
     </div>
   </div>
 
-  <!-- FULLSCREEN QR / PHOTO VIEWER -->
-  <div id="qrFullscreen" class="qr-fullscreen">
-    <h3 id="qrFsTitle" style="margin:0 0 12px;text-align:center;"></h3>
-    <img id="qrFsImg" alt="Vista ampliada" />
-    <button class="btn primary" id="btnCloseQrFs" style="margin-top:16px;min-width:160px;">Cerrar</button>
+  <!-- PROXIMITY RADAR TOAST -->
+  <div id="radarAlert" class="hidden fixed left-3 right-3 z-40 max-w-3xl mx-auto" style="bottom: calc(128px + env(safe-area-inset-bottom));">
+    <div class="bg-emerald-600 text-white rounded-2xl px-3.5 py-2.5 shadow-xl flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-[10px] font-bold uppercase opacity-85">Estás cerca (&lt;150 m)</div>
+        <div id="radarAlertTitle" class="text-xs font-bold truncate"></div>
+      </div>
+      <div class="flex gap-1.5 shrink-0">
+        <button onclick="playRadarAudio()" class="px-3 py-1.5 rounded-xl bg-white text-emerald-700 text-xs font-bold">🎧 Oír</button>
+        <button onclick="document.getElementById('radarAlert').classList.add('hidden')" class="px-2 py-1.5 rounded-xl bg-white/20 text-xs font-bold">✕</button>
+      </div>
+    </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <!-- TOAST -->
+  <div id="toastBox" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#1C1C1E] text-white dark:bg-white dark:text-black px-4 py-2 rounded-full text-xs font-semibold shadow-xl pointer-events-none"></div>
 
+  <!-- ADD STOP MODAL -->
+  <div id="addStopModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white dark:bg-[#1C1C1E] w-full max-w-md rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[15px] font-bold">Añadir parada al día</h3>
+        <button onclick="closeAddStopModal()" class="w-9 h-9 rounded-full bg-black/[0.06] dark:bg-white/[0.1] font-bold text-xs">✕</button>
+      </div>
+      <input id="newStopName" type="text" placeholder="Nombre del lugar (ej. Cafetería...)" class="w-full min-h-[44px] px-3 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-xs" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="newStopTime" type="text" placeholder="Hora (ej. 16:00)" class="min-h-[44px] px-3 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-xs" />
+        <input id="newStopBadge" type="text" placeholder="Etiqueta (ej. Gratis)" class="min-h-[44px] px-3 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-xs" />
+      </div>
+      <textarea id="newStopNotes" rows="2" placeholder="Notas o dirección..." class="w-full p-3 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-xs"></textarea>
+      <button onclick="saveNewStop()" class="w-full min-h-[44px] rounded-xl bg-[#007AFF] text-white text-xs font-bold">Guardar parada</button>
+    </div>
+  </div>
+
+  <!-- FIXED 4-TAB BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 ios-glass border-t border-black/[0.08] dark:border-white/[0.1] pb-safe">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-[56px]">
+      <button onclick="switchTab('ruta')" id="navBtn-ruta" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+        <span class="text-lg leading-none">🧭</span><span>Ruta</span>
+      </button>
+      <button onclick="switchTab('mapa')" id="navBtn-mapa" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+        <span class="text-lg leading-none">🗺️</span><span>Mapa</span>
+      </button>
+      <button onclick="switchTab('audio')" id="navBtn-audio" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+        <span class="text-lg leading-none">🎧</span><span>Audioguía</span>
+      </button>
+      <button onclick="switchTab('mas')" id="navBtn-mas" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+        <span class="text-lg leading-none">✨</span><span>Más</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Leaflet JS (Carga defensiva) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- CLASSIC VANILLA JS (NO type="module", SIN FIREBASE, SIN roundRect, SIN LOOKBEHIND) -->
   <script>
-    (() => {
-      'use strict';
-
-      /* ================= SECURITY HELPERS ================= */
-      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
-
-      const safeUrl = (u) => {
-        try {
-          const parsed = new URL(String(u));
-          return ['https:', 'http:', 'maps:'].includes(parsed.protocol) ? parsed.href : '#';
-        } catch { return '#'; }
-      };
-
-      /* ================= CONSTANTS & DEFAULT DATA ================= */
-      const STORAGE_KEY = 'bcn_navidad_pro_v4';
-      const ROUTE_CACHE_KEY = 'bcn_osrm_cache_v1';
-      const DB_NAME = 'bcn_navidad_media_v4';
-
-      const HOME = {
-        name: 'Alojamiento · Sant Adrià de Besòs',
-        address: 'Carrer de la Mare de Déu del Carme, 25',
-        lat: 41.42685, lng: 2.22353
-      };
-
-      const TRANSIT_HUBS = [
-        { code: 'R1', name: 'Rodalies Sant Adrià (R1)', detail: '11 min a pie · 13 min a Arc de Triomf / 16 min a Pl. Catalunya', lat: 41.42443, lng: 2.23049 },
-        { code: 'L2', name: 'Metro Artigues | Sant Adrià (L2)', detail: '15 min a pie · Directo a Sagrada Família (12 min) y Passeig de Gràcia', lat: 41.43347, lng: 2.21708 },
-        { code: 'T4', name: 'Tram Encants de Sant Adrià (T4)', detail: '7 min a pie · Directo a Glòries y Verdaguer', lat: 41.43042, lng: 2.22278 }
-      ];
-
-      const AUDIO_SCRIPTS = {
-        sf_ext: {
-          title: 'Sagrada Família (Exterior y Estanque)',
-          day: 'lun7', lat: 41.40363, lng: 2.17436,
-          text: 'Estás frente a la obra inacabada más célebre del planeta. Antoni Gaudí asumió el proyecto en 1883, cuando tenía 31 años, y le dedicó los últimos quince años de su vida de forma exclusiva. Desde el estanque de la Plaça de Gaudí tendrás el mejor reflejo de la fachada del Nacimiento, la única que Gaudí vio levantarse en vida, esculpida como un bosque de piedra lleno de fauna mediterránea. Si rodeas hacia el oeste, verás la fachada de la Pasión de Josep Maria Subirachs, deliberadamente austera y angular para transmitir el drama. En 2026 la torre central de Jesucristo corona ya el cielo de Barcelona junto a la estrella de doce puntas de la torre de María.'
-        },
-        sant_pau: {
-          title: 'Avinguda de Gaudí y Recinte de Sant Pau',
-          day: 'lun7', lat: 41.41171, lng: 2.17434,
-          text: 'Esta avenida peatonal en diagonal rompe la cuadrícula estricta del Eixample para unir visualmente las dos grandes joyas modernistas de la ciudad: la Sagrada Família y el Hospital de la Santa Creu i Sant Pau. Diseñado por Lluís Domènech i Montaner a principios del siglo XX, Sant Pau fue una auténtica ciudad jardín sanitaria. Sus pabellones independientes, conectados por túneles subterráneos, buscaban curar a los pacientes no solo con medicina, sino también con luz natural, cerámica vidriada y jardines.'
-        },
-        bunkers: {
-          title: 'Búnkers del Carmel · Turó de la Rovira',
-          day: 'lun7', lat: 41.41935, lng: 2.16178,
-          text: 'A 262 metros sobre el nivel del mar, el Turó de la Rovira ofrece la panorámica de 360 grados más completa de Barcelona. Aunque popularmente se conocen como búnkers, nunca fueron un refugio subterráneo, sino una batería antiaérea construida en 1937 durante la Guerra Civil para defender la ciudad de los bombardeos. Tras la guerra, el espacio acogió el barrio de barracas de Los Cañones hasta los Juegos Olímpicos de 1992. Desde aquí se distingue perfectamente la trama geométrica diseñada por Ildefons Cerdà, Montjuïc, el mar y la sierra de Collserola.'
-        },
-        gracia: {
-          title: 'Vila de Gràcia · Un pueblo dentro de Barcelona',
-          day: 'lun7', lat: 41.40240, lng: 2.15660,
-          text: 'Hasta 1897 Gràcia fue un municipio independiente, y todavía conserva ese espíritu de pueblo en sus calles estrechas y plazas llenas de terrazas como Plaça del Sol o Plaça de la Vila, con su icónica torre del reloj de 1864. Es uno de los mejores barrios para comer lejos de las trampas turísticas y descubrir comercios de artesanos, bodegas de vermut y cafeterías de barrio.'
-        },
-        vicens_punxes: {
-          title: 'Casa Vicens y Casa de les Punxes',
-          day: 'lun7', lat: 41.40352, lng: 2.15068,
-          text: 'En Gràcia se esconde la primera gran casa diseñada por Antoni Gaudí: Casa Vicens, construida entre 1883 y 1885 como residencia de verano con cerámica verde y blanca de inspiración mudéjar y oriental. Bajando hacia la Diagonal aparece la Casa Terrades, conocida como Casa de les Punxes, obra de Josep Puig i Cadafalch en 1905. Sus seis torres puntiagudas evocan un castillo medieval nórdico y celebran el orgullo catalán con su célebre panel de cerámica dedicado a Sant Jordi.'
-        },
-        pdg_gaudi: {
-          title: 'Passeig de Gràcia · Manzana de la Discordia',
-          day: 'lun7', lat: 41.39170, lng: 2.16492,
-          text: 'A finales del siglo XIX, la burguesía industrial catalana eligió el Passeig de Gràcia para exhibir su riqueza contratando a los tres grandes genios del modernismo. Más arriba destaca La Pedrera, con su fachada ondulante de piedra sin una sola línea recta. Aquí abajo se concentra la célebre Manzana de la Discordia, donde compiten pared con pared la Casa Lleó Morera de Domènech i Montaner, la Casa Amatller de Puig i Cadafalch con su remate escalonado flamenco, y la Casa Batlló de Gaudí, cuya cubierta simula el lomo escamado de un dragón.'
-        },
-        pl_cat: {
-          title: 'Rambla de Catalunya, Plaça Catalunya y Luces',
-          day: 'lun7', lat: 41.38702, lng: 2.17005,
-          text: 'Rambla de Catalunya es el paseo elegante y arbolado paralelo a Passeig de Gràcia, especialmente espectacular al caer la tarde con el encendido navideño. Desemboca en Plaça de Catalunya, el verdadero corazón que conecta la ciudad medieval con el Eixample moderno. Un truco local completamente gratuito es subir a la novena planta de El Corte Inglés de la plaza para contemplar la iluminación navideña y el skyline del centro desde arriba.'
-        },
-        montserrat: {
-          title: 'Abadía de Montserrat y La Moreneta',
-          day: 'mar8', lat: 41.59334, lng: 1.83762,
-          text: 'Montserrat significa literalmente monte aserrado, por las siluetas redondeadas de conglomerado que la erosión talló durante millones de años. El monasterio benedictino, fundado en el siglo XI, custodia a La Moreneta, una talla románica de madera del siglo XII patrona de Cataluña. Recuerda que el acceso al camarín de la Virgen cierra de diez y media a doce del mediodía, por lo que conviene entrar nada más llegar y dejar la plaza y los miradores para después.'
-        },
-        sant_miquel: {
-          title: 'Camino a la Cruz de Sant Miquel',
-          day: 'mar8', lat: 41.58875, lng: 1.83978,
-          text: 'A solo veinte minutos caminando por una pista asfaltada muy sencilla desde el monasterio, la Cruz de Sant Miquel ofrece la mejor vista panorámica del complejo benedictino encajado en la roca vertical. En días despejados se divisan los Pirineos al norte y gran parte de la llanura catalana. Es el broche gratuito perfecto antes de emprender la vuelta por la A-2 hacia Madrid.'
-        },
-        gotico: {
-          title: 'Resumen del Domingo · Casco Antiguo',
-          day: 'dom6', lat: 41.38399, lng: 2.17620,
-          text: 'Entre El Born y el Barrio Gótico late la Barcelona medieval y romana. Desde la ligereza arquitectónica de Santa María del Mar, levantada por los propios estibadores del puerto en el siglo XIV, hasta el claustro de la Catedral y la histórica Fira de Santa Llúcia que se celebra ininterrumpidamente desde 1786.'
+    // =========================================================================
+    // 0. GLOBAL ERROR HANDLER (Nunca pantalla blanca silenciosa)
+    // =========================================================================
+    window.onerror = function (msg) {
+      try {
+        var b = document.getElementById('globalErrorBanner');
+        var t = document.getElementById('globalErrorText');
+        if (b && t) {
+          t.textContent = 'Aviso: ' + String(msg).slice(0, 120);
+          b.classList.remove('hidden');
         }
+      } catch (e) {}
+      return false;
+    };
+
+    // =========================================================================
+    // 1. CONSTANTES Y DATOS PRECARGADOS (COORDENADAS REALES VERIFICADAS)
+    // =========================================================================
+    var LS_KEY = 'bcn_guia_v6_gratis';
+    var OSRM_CACHE_KEY = 'bcn_osrm_v6_cache';
+
+    var BASE_HOME = {
+      name: 'Base · Sant Adrià de Besòs',
+      lat: 41.42685,
+      lng: 2.22353,
+      address: 'Carrer de la Mare de Déu del Carme, 25'
+    };
+
+    var TRANSIT_HUBS = [
+      { code: 'R1', name: 'Rodalies Sant Adrià (R1)', lat: 41.42443, lng: 2.23049, desc: '11 min a pie · Directo Arc de Triomf y Pl. Catalunya' },
+      { code: 'L2', name: 'Metro Artigues | Sant Adrià (L2)', lat: 41.43347, lng: 2.21708, desc: '15 min a pie · Directo Sagrada Família y Passeig de Gràcia' },
+      { code: 'T4', name: 'Tram Encants de Sant Adrià (T4)', lat: 41.43042, lng: 2.22278, desc: '7 min a pie · Conexión directa a Verdaguer' }
+    ];
+
+    var DAY_META = {
+      1: { subtitle: 'Domingo 6 dic · Completado', osrm: 'foot', alert: '' },
+      2: { subtitle: 'Lunes 7 dic · Ruta 100 % Gratis', osrm: 'foot', alert: '' },
+      3: { subtitle: 'Martes 8 dic · Montserrat y Madrid', osrm: 'driving', alert: '⏰ Aviso crítico Montserrat: el acceso al trono de La Moreneta cierra de 10:30 a 12:00. Entrad nada más aparcar sobre las 09:00.' }
+    };
+
+    function getDefaultStops() {
+      return [
+        // DOMINGO 6 (11 paradas completadas por defecto)
+        { id: 'd1-1', day: 1, time: '08:45', name: 'Salida Rodalies R1 / Metro L1 desde Sant Adrià', lat: 41.42443, lng: 2.23049, badge: 'Transporte', visited: true, audioId: '', notes: 'Salida desde Sant Adrià hacia Plaza de España.' },
+        { id: 'd1-2', day: 1, time: '09:40 – 10:20', name: 'Escalinata y Mirador del MNAC (Montjuïc)', lat: 41.3686, lng: 2.1536, badge: 'Gratis', visited: true, audioId: '', notes: 'Vistas panorámicas de Barcelona desde Montjuïc.' },
+        { id: 'd1-3', day: 1, time: '10:45 – 11:05', name: 'Arco de Triunfo de Barcelona', lat: 41.39105, lng: 2.18064, badge: 'Gratis', visited: true, audioId: '', notes: 'Llegada directa en Metro L1 y paseo por Passeig de Lluís Companys.' },
+        { id: 'd1-4', day: 1, time: '11:05 – 11:35', name: 'Parque de la Ciutadella (Cascada Monumental)', lat: 41.3894, lng: 2.1869, badge: 'Gratis', visited: true, audioId: '', notes: 'Cascada Monumental y lago del parque.' },
+        { id: 'd1-5', day: 1, time: '11:45 – 12:45', name: 'Palau de la Música Catalana', lat: 41.3876, lng: 2.1753, badge: 'Modernismo', visited: true, audioId: '', notes: 'Joya modernista de Domènech i Montaner.' },
+        { id: 'd1-6', day: 1, time: '13:00 – 14:00', name: 'Basílica de Santa María del Mar', lat: 41.38389, lng: 2.18207, badge: 'Gótico', visited: true, audioId: '', notes: 'La catedral del mar en el corazón del Born.' },
+        { id: 'd1-7', day: 1, time: '14:00 – 15:30', name: 'Comida y paseo por El Born', lat: 41.3847, lng: 2.1831, badge: 'Comida', visited: true, audioId: '', notes: 'Passeig del Born y Carrer de Montcada.' },
+        { id: 'd1-8', day: 1, time: '15:30 – 16:30', name: 'Fira de Santa Llúcia', lat: 41.3843, lng: 2.1759, badge: 'Gratis', visited: true, audioId: '', notes: 'Mercadillo navideño tradicional frente a la Catedral.' },
+        { id: 'd1-9', day: 1, time: '16:30 – 18:15', name: 'Belén de la Catedral y Barrio Gótico', lat: 41.38399, lng: 2.17622, badge: 'Gratis', visited: true, audioId: '', notes: 'Belén del claustro por puerta Santa Eulàlia y Pont del Bisbe.' },
+        { id: 'd1-10', day: 1, time: '18:30 – 19:00', name: 'Postals de Nadal (Plaça de Sant Jaume)', lat: 41.3826, lng: 2.1770, badge: 'Gratis', visited: true, audioId: '', notes: 'Proyecciones navideñas con sonido sobre las fachadas.' },
+        { id: 'd1-11', day: 1, time: '19:15 – 21:00', name: 'Nadal al Port (Port Vell)', lat: 41.3765, lng: 2.1806, badge: 'Gratis', visited: true, audioId: '', notes: 'Luces junto al mar y vuelta en bus H14.' },
+
+        // LUNES 7 (ACTIVO POR DEFECTO · 8 paradas 100 % GRATIS en bajada sin zig-zags)
+        { id: 'd2-1', day: 2, time: '09:30 – 10:15', name: 'Basílica de la Sagrada Família (Exterior + Estanque)', lat: 41.40363, lng: 2.17436, badge: '100 % Gratis', visited: false, audioId: 'au-sf', notes: 'Metro L2 directo desde Artigues | Sant Adrià. Rodead las fachadas del Nacimiento y la Pasión y haced la foto del reflejo en el estanque de Plaça de Gaudí.' },
+        { id: 'd2-2', day: 2, time: '10:15 – 10:45', name: 'Fira de Nadal de la Sagrada Família', lat: 41.4043, lng: 2.1749, badge: 'Gratis', visited: false, audioId: 'au-fira', notes: 'Mercadillo navideño tradicional a los pies del templo con figuras de belén, Caga Tió y artesanía.' },
+        { id: 'd2-3', day: 2, time: '10:45 – 11:15', name: 'Avinguda de Gaudí y fachada de Sant Pau', lat: 41.41171, lng: 2.17434, badge: 'Gratis · Día', visited: false, audioId: 'au-santpau', notes: 'Paseo peatonal modernista de 10 min hasta el Recinte Modernista de Domènech i Montaner, espectacular con luz de día.' },
+        { id: 'd2-4', day: 2, time: '11:30 – 12:45', name: 'Búnkers del Carmel (Turó de la Rovira)', lat: 41.4192, lng: 2.1617, badge: 'Gratis · 360°', visited: false, audioId: 'au-bunkers', notes: 'Las mejores vistas panorámicas 360° gratis de Barcelona. Subida en bus V17/24/119 o a pie desde Sant Pau.' },
+        { id: 'd2-5', day: 2, time: '13:15 – 14:45', name: 'Comida y paseo por Vila de Gràcia', lat: 41.4036, lng: 2.1566, badge: 'Comida local', visited: false, audioId: 'au-gracia', notes: 'Bajada directa desde Carmel hacia Plaça del Sol, Plaça de la Virreina y Carrer de Verdi. Añade Bodega Quimet o La Nena desde la pestaña Más.' },
+        { id: 'd2-6', day: 2, time: '14:45 – 15:30', name: 'Casa Vicens y Casa de les Punxes (exteriores)', lat: 41.4035, lng: 2.1507, badge: 'Gratis · Gaudí', visited: false, audioId: 'au-vicens', notes: 'Primera obra residencial de Antoni Gaudí (azulejos verdes y blancos) y el castillo neogótico de Puig i Cadafalch.' },
+        { id: 'd2-7', day: 2, time: '15:45 – 17:45', name: 'Palau Robert y Passeig de Gràcia iluminado', lat: 41.3917, lng: 2.1649, badge: 'Luces 17:30', visited: false, audioId: 'au-passeig', notes: 'Jardines y exposiciones gratis del Palau Robert, bajada por La Pedrera, vestíbulo gratuito de Casa Amatller y luces navideñas en Casa Batlló a las 17:30.' },
+        { id: 'd2-8', day: 2, time: '18:00 – 19:30', name: 'Rambla de Catalunya, Pl. Catalunya y Mirador Planta 9', lat: 41.3870, lng: 2.1700, badge: 'Mirador gratis', visited: false, audioId: 'au-catalunya', notes: 'Paseo iluminado, vista panorámica nocturna gratis desde la cafetería de la planta 9 de El Corte Inglés y vuelta directa en L2 o R1 a Sant Adrià.' },
+
+        // MARTES 8 (4 paradas · Montserrat + Madrid en coche)
+        { id: 'd3-1', day: 3, time: '08:00', name: 'Salida en coche por C-58 desde Sant Adrià', lat: 41.42685, lng: 2.22353, badge: 'Coche ~53 min', visited: false, audioId: '', notes: 'Salida directa hacia la C-58 evitando tráfico del centro de Barcelona.' },
+        { id: 'd3-2', day: 3, time: '09:00 – 10:40', name: 'Abadía de Montserrat y La Moreneta', lat: 41.59334, lng: 1.83762, badge: 'Parking 7 €', visited: false, audioId: 'au-montserrat', notes: 'CRÍTICO: el trono de La Moreneta cierra de 10:30 a 12:00. Entrad nada más aparcar en el parking oficial.' },
+        { id: 'd3-3', day: 3, time: '10:45 – 11:45', name: 'Mirador de la Creu de Sant Miquel', lat: 41.5882, lng: 1.8421, badge: 'Gratis · 20 min', visited: false, audioId: 'au-santmiquel', notes: 'Paseo pavimentado muy fácil de 20 min con la mejor panorámica del monasterio y las agujas.' },
+        { id: 'd3-4', day: 3, time: '12:15 – 20:00', name: 'Comida rápida y vuelta a Madrid por A-2', lat: 41.5915, lng: 1.8380, badge: 'Carretera ~6,5 h', visited: false, audioId: '', notes: 'Comed algo ligero antes de salir directos a la A-2 rumbo a Madrid.' }
+      ];
+    }
+
+    var AUDIO_GUIDES = [
+      { id: 'au-sf', day: 2, title: 'Sagrada Família (Exterior y Estanque)', duration: '1 min 20 s', lat: 41.40363, lng: 2.17436, script: 'Estás frente a la obra cumbre de Antoni Gaudí, iniciada en 1882 y todavía en construcción. Rodear sus cuatro calles por fuera es un espectáculo gratuito fascinante. Empieza en la Fachada del Nacimiento frente al estanque de la Plaça de Gaudí para lograr la foto clásica con el reflejo en el agua. Esta fachada la dirigió el propio Gaudí y rebosa vida y naturaleza. Al dar la vuelta verás la Fachada de la Pasión de Subirachs, mucho más geométrica y dramática. Arriba destaca la Torre de la Mare de Déu con su estrella luminosa de doce puntas.' },
+      { id: 'au-fira', day: 2, title: 'Fira de Nadal de la Sagrada Família', duration: '50 s', lat: 41.4043, lng: 2.1749, script: 'La Fira de Nadal de la Sagrada Família nació en 1962 cuando varios artesanos de la Fira de Santa Llúcia se trasladaron a los pies del templo. Aquí verás las dos tradiciones navideñas más queridas de Cataluña: el Caga Tió, el tronco sonriente con barretina que reparte regalos en Nochebuena, y los caganers del belén que simbolizan buena suerte y abundancia.' },
+      { id: 'au-santpau', day: 2, title: 'Avinguda de Gaudí y Sant Pau', duration: '1 min 15 s', lat: 41.41171, lng: 2.17434, script: 'Esta avenida peatonal en diagonal rompe la cuadrícula del Eixample para unir visualmente la Sagrada Família con el Recinte Modernista de Sant Pau. Diseñado por Lluís Domènech i Montaner, es el mayor conjunto modernista de Europa y Patrimonio de la Humanidad. Fue concebido como una ciudad-jardín hospitalaria porque se creía que la luz natural, los jardines y la belleza ayudaban a curar a los pacientes.' },
+      { id: 'au-bunkers', day: 2, title: 'Búnkers del Carmel · Turó de la Rovira', duration: '1 min 05 s', lat: 41.4192, lng: 2.1617, script: 'Desde la cima del Turó de la Rovira tienes la mejor panorámica gratuita de trescientos sesenta grados sobre Barcelona y el Mediterráneo. Estas plataformas de hormigón no eran búnkeres subterráneos, sino baterías antiaéreas construidas en 1937 durante la Guerra Civil para proteger la ciudad. Después acogieron el barrio de barracas de Los Cañones hasta 1992.' },
+      { id: 'au-gracia', day: 2, title: 'Vila de Gràcia (Plazas con alma)', duration: '55 s', lat: 41.4036, lng: 2.1566, script: 'La Vila de Gràcia fue un municipio independiente de Barcelona hasta 1897 y conserva su carácter de pueblo con plazas animadas como Plaça del Sol, Plaça de la Virreina y Carrer de Verdi. Es la zona perfecta para comer cocina catalana o tapas en una bodega auténtica lejos de los precios turísticos.' },
+      { id: 'au-vicens', day: 2, title: 'Casa Vicens y Casa de les Punxes', duration: '1 min 10 s', lat: 41.4035, lng: 2.1507, script: 'La Casa Vicens, levantada en 1883, fue la primera gran casa diseñada por Antoni Gaudí. Su fachada de azulejos verdes y blancos con flores de clavelón y sus toques mudéjares muestran a un Gaudí joven rompiendo moldes. Bajando hacia la Diagonal encontrarás la Casa de les Punxes de Josep Puig i Cadafalch, inspirada en un castillo medieval con seis torres puntiagudas.' },
+      { id: 'au-robert', day: 2, title: 'Palau Robert y sus jardines', duration: '45 s', lat: 41.3961, lng: 2.1595, script: 'Justo donde empieza Passeig de Gràcia se esconde el Palau Robert, un palacete neoclásico de finales del siglo diecinueve. Sus jardines interiores y exposiciones temporales son totalmente gratuitos y ofrecen un respiro tranquilo antes de sumergirse en la gran avenida modernista.' },
+      { id: 'au-passeig', day: 2, title: 'Passeig de Gràcia: Pedrera, Amatller y Batlló', duration: '1 min 25 s', lat: 41.3917, lng: 2.1649, script: 'Bajando por Passeig de Gràcia pasarás ante la fachada de piedra ondulada de La Pedrera de Gaudí hasta llegar a la Manzana de la Discordia, donde compitieron los tres grandes maestros del modernismo. Fíjate en la Casa Amatller de Puig i Cadafalch, cuyo vestíbulo de entrada y chocolatería histórica se pueden visitar gratis, y justo al lado la Casa Batlló de Gaudí, cuyo tejado de escamas recuerda al dragón de Sant Jordi y se ilumina mágicamente al caer la tarde.' },
+      { id: 'au-catalunya', day: 2, title: 'Rambla de Catalunya y Mirador Planta 9', duration: '50 s', lat: 41.3870, lng: 2.1700, script: 'Rambla de Catalunya y Plaça Catalunya lucen kilómetros de iluminación navideña gratuita al anochecer. Un truco local sin coste es subir en ascensor a la novena planta de El Corte Inglés de Plaça Catalunya para contemplar toda la plaza iluminada desde las alturas antes de volver en Metro L2 o Rodalies R1 hacia Sant Adrià.' },
+      { id: 'au-montserrat', day: 3, title: 'Abadía de Montserrat y La Moreneta', duration: '1 min 15 s', lat: 41.59334, lng: 1.83762, script: 'Montserrat significa montaña serrada, y sus peculiares agujas de piedra nacieron hace millones de años por la erosión de un antiguo delta marino. El monasterio benedictino custodia a La Moreneta, una talla románica del siglo doce cuyo color oscuro procede del paso del tiempo y el humo de las velas. Recuerda entrar pronto antes del cierre de las diez y media.' },
+      { id: 'au-santmiquel', day: 3, title: 'Mirador de la Creu de Sant Miquel', duration: '45 s', lat: 41.5882, lng: 1.8421, script: 'A veinte minutos de paseo llano y pavimentado desde la plaza del monasterio, la Creu de Sant Miquel ofrece la mejor postal gratuita de Montserrat. Desde este balcón suspendido sobre el valle verás toda la abadía incrustada en la roca y, si el día está despejado, incluso la silueta de los Pirineos.' },
+      { id: 'au-santadria', day: 2, title: 'Tu base en Sant Adrià de Besòs', duration: '40 s', lat: 41.42685, lng: 2.22353, script: 'Sant Adrià de Besòs pertenece a la Zona 1 integrada, la misma tarifa que Barcelona centro. Desde vuestra base tenéis el Metro L2 directo a Sagrada Família y Passeig de Gràcia, Rodalies R1 directa a Plaça Catalunya en dieciséis minutos y salida rápida en coche hacia Montserrat por la C-58.' }
+    ];
+
+    var EXTRAS_ITEMS = [
+      { id: 'ex-artur', type: 'Comida', name: "El Tastet de l'Artur", lat: 41.40505, lng: 2.17655, time: '13:30 – 14:45', badge: 'Catalana · Lun', notes: 'Cocina catalana tradicional muy cerca de Sagrada Família, abierto los lunes.' },
+      { id: 'ex-quimet', type: 'Comida', name: 'Bar Bodega Quimet (Gràcia)', lat: 41.40042, lng: 2.15637, time: '13:30 – 14:45', badge: 'Tapas · Gràcia', notes: 'Bodega mítica en Vila de Gràcia ideal al bajar de los Búnkers del Carmel.' },
+      { id: 'ex-madre', type: 'Comida', name: 'Madre Taberna Moderna', lat: 41.40575, lng: 2.17460, time: '13:30 – 14:45', badge: 'Tapas · Lun', notes: 'Buenas raciones junto a Sagrada Família.' },
+      { id: 'ex-sagradas', type: 'Comida', name: 'Sagradas Tapas', lat: 41.40792, lng: 2.17412, time: '13:00 – 14:15', badge: 'Tapas · Av. Gaudí', notes: 'En plena Avinguda de Gaudí de camino a Sant Pau.' },
+      { id: 'ex-nena', type: 'Merienda', name: 'Granja Chocolatería La Nena', lat: 41.40175, lng: 2.15942, time: '16:00 – 16:40', badge: 'Chocolate · Gràcia', notes: 'Chocolate caliente con churros o melindros en Vila de Gràcia.' },
+      { id: 'ex-robert', type: 'Extra gratis', name: 'Jardines del Palau Robert', lat: 41.3961, lng: 2.1595, time: '15:45 – 16:10', badge: '100 % Gratis', notes: 'Jardín interior tranquilo y exposiciones gratuitas al inicio de Passeig de Gràcia.' },
+      { id: 'ex-laberint', type: 'Extra gratis', name: "Parc del Laberint d'Horta", lat: 41.4391, lng: 2.1462, time: 'Flexible', badge: 'Jardín histórico', notes: 'El jardín más antiguo de Barcelona con su laberinto de cipreses.' },
+      { id: 'ex-glories', type: 'Extra gratis', name: 'Mirador Torre Glòries (Exterior)', lat: 41.4034, lng: 2.1895, time: '19:30 – 20:00', badge: 'Luces noche', notes: 'Iluminación nocturna de la torre de Jean Nouvel junto al Tram T4.' }
+    ];
+
+    function getDefaultState() {
+      return {
+        settings: { theme: 'auto', gpsMode: 'eco', radar: true, voiceUri: '', rate: 1 },
+        stops: getDefaultStops(),
+        expenses: [
+          { id: 'e1', desc: 'T-familiar 1 zona (recarga 1)', amount: 11.5, payer: 'M' },
+          { id: 'e2', desc: 'Parking Montserrat (estimado)', amount: 7.0, payer: 'M' }
+        ],
+        listened: []
       };
+    }
 
-      const FOOD_SUGGESTIONS = [
-        { title: 'El Tastet de l’Artur (Gràcia)', lat: 41.4041, lng: 2.1574, time: '13:45', cost: '~30–40 €', notes: 'Cocina catalana honesta, menú y platillos caseros muy bien valorados en Gràcia. Abierto lunes.' },
-        { title: 'Bodega Quimet (Gràcia)', lat: 41.4018, lng: 2.1589, time: '13:30', cost: '~25–35 €', notes: 'Bodega clásica de 1954 para vermut, bombas, ensaladilla y tapas tradicionales.' },
-        { title: 'La Nena (Gràcia · Merienda)', lat: 41.4012, lng: 2.1558, time: '16:00', cost: '~10 €', notes: 'Chocolatería histórica ideal para chocolate con melindros o churros en tarde de diciembre.' },
-        { title: 'Sagradas Tapas (Sagrada Família)', lat: 41.4038, lng: 2.1781, time: '13:15', cost: '~30 €', notes: 'Buena opción de tapas si decidís comer antes de subir hacia Gràcia.' },
-        { title: 'Madre Taberna Moderna (Eixample)', lat: 41.4003, lng: 2.1691, time: '14:00', cost: '~35–45 €', notes: 'Tapas cuidadas entre Sagrada Família y Passeig de Gràcia.' }
-      ];
+    // =========================================================================
+    // 2. ESTADO GLOBAL Y PERSISTENCIA CON VALIDACIÓN ESTRICTA
+    // =========================================================================
+    var state = getDefaultState();
+    var activeDay = 2; // LUNES 7 ACTIVO POR DEFECTO
+    var activeTab = 'ruta';
+    var expandedStopId = null;
 
-      const FREE_EXTRAS = [
-        { title: 'Palau de la Virreina (Exposiciones gratis)', lat: 41.3824, lng: 2.1717, time: '18:00', cost: 'Gratis', notes: 'Palacio barroco en La Rambla con exposiciones de fotografía siempre gratuitas y gigantes de Barcelona.' },
-        { title: 'Jardins de la Tamarita', lat: 41.4106, lng: 2.1376, time: '15:00', cost: 'Gratis', notes: 'Jardín novecentista precioso y muy tranquilo.' },
-        { title: 'Torre Glòries iluminada (exterior)', lat: 41.4035, lng: 2.1895, time: '20:30', cost: 'Gratis', notes: 'Os pilla de vuelta en Tram T4 hacia Sant Adrià; de noche se ilumina entera.' },
-        { title: 'Basílica de Santa Maria del Pi (exterior y plaza)', lat: 41.3822, lng: 2.1739, time: '19:00', cost: 'Gratis', notes: 'Una de las plazas con más encanto del centro, cerca de Plaça Catalunya.' }
-      ];
+    // GPS State
+    var userPos = null;
+    var isSimulatingGps = false;
+    var gpsWatchId = null;
+    var gpsIntervalId = null;
+    var lastGpsUpdateMs = 0;
+    var radarNotifiedIds = {};
+    var pendingRadarAudioId = null;
 
-      function createDefaultState() {
-        return {
-          activeDay: 'lun7',
-          theme: 'auto',
-          gpsMode: 'eco',
-          radarEnabled: true,
-          chimeEnabled: true,
-          preferredVoiceURI: '',
-          speechRate: 0.98,
-          days: {
-            dom6: [
-              { id: 'd6_1', time: '09:40', title: 'Escalinata y Mirador del MNAC', cost: 'Gratis', lat: 41.36844, lng: 2.15357, notes: 'Vistas panorámicas de Montjuïc y Plaça d’Espanya.', done: true, locked: false },
-              { id: 'd6_2', time: '12:45', title: 'Arco de Triunfo y Parque de la Ciutadella', cost: 'Gratis', lat: 41.39105, lng: 2.18064, notes: 'Paseo desde el Arco hasta la Cascada Monumental.', done: true, locked: false },
-              { id: 'd6_3', time: '14:30', title: 'Basílica de Santa María del Mar y El Born', cost: '16 €', lat: 41.38389, lng: 2.18207, notes: 'Passeig del Born y Carrer de Montcada.', done: true, locked: false, audioId: 'gotico' },
-              { id: 'd6_4', time: '15:45', title: 'Fira de Santa Llúcia y Belén de la Catedral', cost: 'Gratis', lat: 41.38422, lng: 2.17622, notes: 'Claustro de la Catedral, Pont del Bisbe y Gótico.', done: true, locked: false },
-              { id: 'd6_5', time: '18:30', title: 'Postals de Nadal y Nadal al Port', cost: 'Gratis', lat: 41.37703, lng: 2.18025, notes: 'Plaça Sant Jaume, Port Vell y vuelta en H14.', done: true, locked: false }
-            ],
-            lun7: [
-              { id: 'l7_1', time: '09:15', title: 'Sagrada Família (Exterior + Estanque)', cost: 'Gratis', lat: 41.40363, lng: 2.17436, notes: 'Llegada directa en Metro L2 desde Artigues | Sant Adrià. Mejor foto desde el estanque de Plaça de Gaudí (fachada Nacimiento) y rodea hacia la Pasión.', done: false, locked: false, audioId: 'sf_ext' },
-              { id: 'l7_2', time: '10:15', title: 'Fira de Nadal de la Sagrada Família', cost: 'Gratis', lat: 41.40455, lng: 2.17488, notes: 'Mercadillo tradicional navideño (10:00–21:00) con puestos de belenes, dulces y artesanía.', done: false, locked: false },
-              { id: 'l7_3', time: '10:50', title: 'Avinguda de Gaudí y Fachada de Sant Pau', cost: 'Gratis', lat: 41.41171, lng: 2.17434, notes: 'Paseo peatonal de 10 min con las dos vistas modernistas. El pabellón principal de Sant Pau impresiona desde fuera sin entrada.', done: false, locked: false, audioId: 'sant_pau' },
-              { id: 'l7_4', time: '11:45', title: 'Búnkers del Carmel (Mirador 360°)', cost: 'Gratis', lat: 41.41935, lng: 2.16178, notes: 'Bus V19 / 119 o 20 min cuesta arriba desde Sant Pau. Las mejores vistas de toda Barcelona gratis.', done: false, locked: false, audioId: 'bunkers' },
-              { id: 'l7_5', time: '13:30', title: 'Vila de Gràcia · Comida y plazas', cost: 'Comida', lat: 41.40240, lng: 2.15660, notes: 'Bajada fácil desde Carmel. Plaça del Sol y Plaça de la Vila. Mira recomendaciones en Más → Comida.', done: false, locked: false, audioId: 'gracia' },
-              { id: 'l7_6', time: '15:30', title: 'Casa Vicens y Casa de les Punxes (Exterior)', cost: 'Gratis', lat: 41.40352, lng: 2.15068, notes: 'Primera obra de Gaudí (cerámica verde/blanca) y bajada hacia Diagonal para ver el castillo modernista de Puig i Cadafalch.', done: false, locked: false, audioId: 'vicens_punxes' },
-              { id: 'l7_7', time: '16:30', title: 'Palau Robert y Passeig de Gràcia iluminado', cost: 'Gratis', lat: 41.39170, lng: 2.16492, notes: 'Jardín y expos gratis en Palau Robert + fachadas de La Pedrera, Casa Amatller (entra al vestíbulo gratis) y Casa Batlló al encenderse las luces (~17:30).', done: false, locked: false, audioId: 'pdg_gaudi' },
-              { id: 'l7_8', time: '18:30', title: 'Rambla de Catalunya, Pl. Catalunya y Mirador Planta 9
+    // Map State
+    var map = null;
+    var mapInitialized = false;
+    var currentTileLayer = null;
+    var currentLayerIdx = 0;
+    var markersGroup = null;
+    var transitGroup = null;
+    var routeGroup = null;
+    var userMarker = null;
+    var userAccuracyCircle = null;
+    var showTransit = true;
+    var selectedBsStopId = null;
+    var osrmCache = {};
+
+    // Audio State
+    var rankedVoices = [];
+    var currentAudioId = null;
+    var isPlaying = false;
+    var isPaused = false;
+    var audioChunks = [];
+    var audioChunkIdx = 0;
+    var audioToken = 0;
+    var audioTimer = null;
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(LS_KEY);
+        if (!raw) { state = getDefaultState(); persistState(); return; }
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.stops) || parsed.stops.length === 0) {
+          throw new Error('Esquema inválido');
+        }
+        var def = getDefaultState();
+        state = {
+          settings: Object.assign({}, def.settings, parsed.settings || {}),
+          stops: parsed.stops.filter(function (s) { return s && s.id && s.name && typeof s.lat === 'number' && typeof s.lng === 'number'; }),
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : def.expenses,
+          listened: Array.isArray(parsed.listened) ? parsed.listened : []
+        };
+        if (state.stops.length === 0) state.stops = def.stops;
+      } catch (e) {
+        state = getDefaultState();
+        persistState();
+      }
+      try {
+        var rc = localStorage.getItem(OSRM_CACHE_KEY);
+        if (rc) osrmCache = JSON.parse(rc) || {};
+      } catch (e) { osrmCache = {}; }
+    }
+
+    function persistState() {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. UTILIDADES (ESCAPE XSS, DISTANCIA HAVERSINE, TRANSPORTE DINÁMICO)
+    // =========================================================================
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function haversineMeters(lat1, lng1, lat2, lng2) {
+      var R = 6371000;
+      var toRad = function (d) { return d * Math.PI / 180; };
+      var dLat = toRad(lat2 - lat1);
+      var dLng = toRad(lng2 - lng1);
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+              Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatDist(m) {
+      if (m < 1000) return Math.round(m) + ' m';
+      return (m / 1000).toFixed(1).replace('.', ',') + ' km';
+    }
+
+    function getDynamicTransitHint(fromLat, fromLng, toStop) {
+      if (toStop.day === 3) {
+        var km = haversineMeters(fromLat, fromLng, toStop.lat, toStop.lng) / 1000;
+        return km > 5 ? '🚗 Coche · C-58 / A-2 (~' + Math.max(15, Math.round(km * 1.1)) + ' min)' : '🚶 A pie · ' + formatDist(km * 1000);
+      }
+      var dist = haversineMeters(fromLat, fromLng, toStop.lat, toStop.lng);
+      var walkMin = Math.max(1, Math.round(dist / 78));
+      if (dist <= 950) return '🚶 A pie · ' + formatDist(dist) + ' (~' + walkMin + ' min)';
+      // Si sale desde zona Sant Adrià
+      if (haversineMeters(fromLat, fromLng, BASE_HOME.lat, BASE_HOME.lng) < 1200) {
+        return '🚇 Metro L2 (Artigues) o R1 · ' + formatDist(dist);
+      }
+      if (toStop.name.indexOf('Búnkers') !== -1) return '🚌 Bus V17 / 24 / 119 · ' + formatDist(dist);
+      if (dist <= 2200) return '🚌 Bus TMB o Metro · ' + formatDist(dist) + ' (~' + Math.round(walkMin / 2.2) + ' min)';
+      return '🚇 Metro / Bus · ' + formatDist(dist);
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById('toastBox');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(function () { el.classList.add('hidden'); }, 2200);
+    }
+
+    function getDayStops(day) {
+      return state.stops.filter(function (s) { return s.day === day; });
+    }
+
+    // =========================================================================
+    // 4. TEMA Y NAVEGACIÓN
+    // =========================================================================
+    function applyTheme() {
+      try {
+        var mode = state.settings.theme || 'auto';
+        var isDark = mode === 'dark' || (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+        var meta = document.getElementById('metaThemeColor');
+        if (meta) meta.setAttribute('content', isDark ? '#000000' : '#0B1B3B');
+        ['auto', 'light', 'dark'].forEach(function (k) {
+          var b = document.getElementById('themeBtn-' + k);
+          if (b) {
+            b.className = k === mode
+              ? 'min-h-[34px] px-3 rounded-lg text-xs font-bold bg-[#007AFF] text-white'
+              : 'min-h-[34px] px-3 rounded-lg text-xs font-semibold text-[#6E6E73] dark:text-[#AEAEB2]';
+          }
+        });
+      } catch (e) {}
+    }
+
+    function setTheme(mode) {
+      state.settings.theme = mode;
+      persistState();
+      applyTheme();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['ruta', 'mapa', 'audio', 'mas'].forEach(function (t) {
+        var sec = document.getElementById('tab-' + t);
+        var btn = document.getElementById('navBtn-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? 'flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-[#007AFF] dark:text-[#0A84FF]'
+            : 'flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#6E6E73] dark:text-[#8E8E93]';
+        }
+      });
+      if (tab === 'mapa') {
+        initMap(false);
+        setTimeout(function () {
+          if (map) {
+            map.invalidateSize();
+            renderMapData();
+          }
+        }, 120);
+      }
+    }
+
+    function selectDay(day) {
+      activeDay = day;
+      expandedStopId = null;
+      closeBottomSheet();
+      renderHeader();
+      renderRoute();
+      if (mapInitialized && activeTab === 'mapa') renderMapData();
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO SÍNCRONO INMEDIATO (HEADER, RUTA, AUDIO, MÁS)
+    // =========================================================================
+    function renderHeader() {
+      try {
+        var meta = DAY_META[activeDay] || DAY_META[2];
+        document.getElementById('headerSubtitle').textContent = meta.subtitle;
+
+        [1, 2, 3].forEach(function (d) {
+          var btn = document.getElementById('dayBtn-' + d);
+          if (!btn) return;
+          btn.className = d === activeDay
+            ? 'min-h-[34px] rounded-[10px] text-xs font-bold bg-white dark:bg-[#2C2C2E] shadow-sm text-[#1C1C1E] dark:text-white transition'
+            : 'min-h-[34px] rounded-[10px] text-xs font-medium text-[#6E6E73] dark:text-[#8E8E93] transition';
+        });
+
+        var list = getDayStops(activeDay);
+        var done = list.filter(function (s) { return s.visited; }).length;
+        var pct = list.length ? Math.round((done / list.length) * 100) : 0;
+        document.getElementById('progressCount').textContent = done + '/' + list.length;
+        document.getElementById('progressBar').style.width = pct + '%';
+
+        var alertBox = document.getElementById('dayAlertBanner');
+        if (meta.alert) {
+          alertBox.textContent = meta.alert;
+          alertBox.classList.remove('hidden');
+        } else {
+          alertBox.classList.add('hidden');
+        }
+      } catch (e) {}
+    }
+
+    function renderRoute() {
+      try {
+        var container = document.getElementById('stopsList');
+        if (!container) return;
+        var list = getDayStops(activeDay);
+        if (list.length === 0) {
+          container.innerHTML = '<div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-6 text-center text-xs text-[#6E6E73]">No hay paradas en este día. Pulsa «+ Añadir parada» o «Restaurar día».</div>';
+          return;
+        }
+
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var s = list[i];
+          var isExp = expandedStopId === s.id;
+          var prevLat = i === 0 ? (userPos ? userPos.lat : BASE_HOME.lat) : list[i - 1].lat;
+          var prevLng = i === 0 ? (userPos ? userPos.lng : BASE_HOME.lng) : list[i - 1].lng;
+          var transitHint = getDynamicTransitHint(prevLat, prevLng, s);
+          var liveDist = userPos ? ' · A ' + formatDist(haversineMeters(userPos.lat, userPos.lng, s.lat, s.lng)) + ' de ti' : '';
+          var appleUrl = 'https://maps.apple.com/?daddr=' + s.lat + ',' + s.lng + '&dirflg=' + (s.day === 3 ? 'd' : 'w');
+          var googleUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng + '&travelmode=' + (s.day === 3 ? 'driving' : 'walking');
+
+          html += '<div class="stop-card bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.06] dark:border-white/[0.08] overflow-hidden transition" data-id="' + esc(s.id) + '">';
+          html += '  <div class="p-3 flex items-start gap-2.5">';
+          // Check táctil 44px
+          html += '    <button onclick="toggleVisited(\'' + esc(s.id) + '\')" aria-label="Marcar visitado" class="w-10 h-10 -ml-1 -mt-1 flex items-center justify-center shrink-0">';
+          html += '      <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold border-2 ' + (s.visited ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-black/20 dark:border-white/25 text-transparent') + '">✓</span>';
+          html += '    </button>';
+          // Contenido clicable (acordeón)
+          html += '    <div onclick="toggleExpand(\'' + esc(s.id) + '\')" class="flex-1 min-w-0 cursor-pointer">';
+          html += '      <div class="flex items-center gap-1.5 flex-wrap">';
+          html += '        <span class="text-[11px] font-bold text-[#007AFF] dark:text-[#0A84FF]">' + (i + 1) + '. ' + esc(s.time) + '</span>';
+          if (s.badge) {
+            html += '      <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-black/[0.05] dark:bg-white/[0.1] text-[#6E6E73] dark:text-[#AEAEB2]">' + esc(s.badge) + '</span>';
+          }
+          html += '      </div>';
+          html += '      <h3 class="text-[14px] font-bold leading-snug mt-0.5 ' + (s.visited ? 'line-through opacity-55' : '') + '">' + esc(s.name) + '</h3>';
+          html += '      <div class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] mt-1">' + esc(transitHint + liveDist) + '</div>';
+          html += '    </div>';
+          // Controles de orden: ↑ / ↓ y drag handle
+          html += '    <div class="flex flex-col items-center gap-0.5 shrink-0">';
+          html += '      <div class="flex items-center">';
+          html += '        <button onclick="moveStop(\'' + esc(s.id) + '\', -1)" ' + (i === 0 ? 'disabled' : '') + ' class="w-7 h-7 rounded-lg bg-black/[0.04] dark:bg-white/[0.08] text-[11px] font-bold disabled:opacity-25">↑</button>';
+          html += '        <button onclick="moveStop(\'' + esc(s.id) + '\', 1)" ' + (i === list.length - 1 ? 'disabled' : '') + ' class="w-7 h-7 ml-1 rounded-lg bg-black/[0.04] dark:bg-white/[0.08] text-[11px] font-bold disabled:opacity-25">↓</button>';
+          html += '      </div>';
+          html += '      <div class="drag-handle w-14 h-6 flex items-center justify-center text-[#8E8E93] text-xs" data-drag-id="' + esc(s.id) + '" title="Arrastra para reordenar">⋮⋮</div>';
+          html += '    </div>';
+          html += '  </div>';
+
+          // Acordeón desplegable
+          if (isExp) {
+            html += '  <div class="px-3.5 pb-3.5 pt-2 border-t border-black/[0.06] dark:border-white/[0.08] bg-black/[0.015] dark:bg-white/[0.02] space-y-2.5">';
+            html += '    <p class="text-xs text-[#6E6E73] dark:text-[#AEAEB2] leading-relaxed">' + esc(s.notes || 'Sin notas adicionales.') + '</p>';
+            html += '    <div class="grid grid-cols-2 gap-2">';
+            if (s.audioId) {
+              html += '    <button onclick="playAudio(\'' + esc(s.audioId) + '\')" class="min-h-[40px] rounded-xl bg-[#007AFF] text-white text-xs font-bold">🎧 Escuchar audioguía</button>';
+            }
+            html += '      <button onclick="focusStopOnMap(\'' + esc(s.id) + '\')" class="min-h-[40px] rounded-xl bg-[#007AFF]/12 text-[#007AFF] dark:text-[#64B5FF] text-xs font-bold">🗺️ Ver en mapa</button>';
+            html += '      <a href="' + appleUrl + '" target="_blank" rel="noopener" class="min-h-[40px] rounded-xl bg-black/[0.06] dark:bg-white/[0.1] text-xs font-bold flex items-center justify-center">Apple Maps</a>';
+            html += '      <a href="' + googleUrl + '" target="_blank" rel="noopener" class="min-h-[40px] rounded-xl bg-black/[0.06] dark:bg-white/[0.1] text-xs font-bold flex items-center justify-center">Google Maps</a>';
+            html += '    </div>';
+            html += '    <button onclick="deleteStop(\'' + esc(s.id) + '\')" class="w-full min-h-[36px] rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 text-[11px] font-bold">Eliminar parada</button>';
+            html += '  </div>';
+          }
+          html += '</div>';
+        }
+        container.innerHTML = html;
+        bindPointerDrag();
+      } catch (e) {}
+    }
+
+    function toggleExpand(id) {
+      expandedStopId = expandedStopId === id ? null : id;
+      renderRoute();
+    }
+
+    function toggleVisited(id) {
+      for (var i = 0; i < state.stops.length; i++) {
+        if (state.stops[i].id === id) {
+          state.stops[i].visited = !state.stops[i].visited;
+          break;
+        }
+      }
+      persistState();
+      renderHeader();
+      renderRoute();
+      if (mapInitialized) renderMapData();
+    }
+
+    function moveStop(id, dir) {
+      var dayStops = getDayStops(activeDay);
+      var idx = -1;
+      for (var i = 0; i < dayStops.length; i++) if (dayStops[i].id === id) idx = i;
+      var target = idx + dir;
+      if (idx < 0 || target < 0 || target >= dayStops.length) return;
+      var tmp = dayStops[idx];
+      dayStops[idx] = dayStops[target];
+      dayStops[target] = tmp;
+      replaceDayStops(activeDay, dayStops);
+    }
+
+    function replaceDayStops(day, newDayStops) {
+      var others = state.stops.filter(function (s) { return s.day !== day; });
+      state.stops = others.concat(newDayStops);
+      persistState();
+      renderHeader();
+      renderRoute();
+      if (mapInitialized) renderMapData();
+    }
+
+    // Pointer Events Drag Reorder (No bloquea scroll vertical)
+    function bindPointerDrag() {
+      var handles = document.querySelectorAll('.drag-handle');
+      handles.forEach(function (handle) {
+        handle.onpointerdown = function (e) {
+          e.preventDefault();
+          var dragId = handle.getAttribute('data-drag-id');
+          var card = handle.closest('.stop-card');
+          if (!card) return;
+          card.classList.add('dragging-card');
+          try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+
+          var onMove = function (ev) {
+            var y = ev.clientY;
+            var cards = Array.prototype.slice.call(document.querySelectorAll('#stopsList .stop-card'));
+            for (var i = 0; i < cards.length; i++) {
+              var other = cards[i];
+              if (other === card) continue;
+              var rect = other.getBoundingClientRect();
+              if (y > rect.top && y < rect.bottom) {
+                var targetId = other.getAttribute('data-id');
+                var dayStops = getDayStops(activeDay);
+                var fromIdx = dayStops.findIndex(function (x) { return x.id === dragId; });
+                var toIdx = dayStops.findIndex(function (x) { return x.id === targetId; });
+                if (fromIdx !== -1 && toIdx !== -1 && fromIdx !== toIdx) {
+                  var moved = dayStops.splice(fromIdx, 1)[0];
+                  dayStops.splice(toIdx, 0, moved);
+                  replaceDayStops(activeDay, dayStops);
+                }
+                break;
+              }
+            }
+          };
+
+          var onUp = function () {
+            card.classList.remove('dragging-card');
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+          };
+
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+        };
+      });
+    }
+
+    function optimizeByGps() {
+      var origin = userPos || BASE_HOME;
+      var list = getDayStops(activeDay);
+      var done = list.filter(function (s) { return s.visited; });
+      var todo = list.filter(function (s) { return !s.visited; });
+      var ordered = [];
+      var curLat = origin.lat, curLng = origin.lng;
+      while (todo.length > 0) {
+        var bestIdx = 0;
+        var bestD = Infinity;
+        for (var i = 0; i < todo.length; i++) {
+          var d = haversineMeters(curLat, curLng, todo[i].lat, todo[i].lng);
+          if (d < bestD) { bestD = d; bestIdx = i; }
+        }
+        var next = todo.splice(bestIdx, 1)[0];
+        ordered.push(next);
+        curLat = next.lat; curLng = next.lng;
+      }
+      replaceDayStops(activeDay, done.concat(ordered));
+      showToast(userPos ? 'Ruta optimizada desde tu GPS' : 'Ruta optimizada desde Sant Adrià');
+    }
+
+    function restoreActiveDay() {
+      var defaults = getDefaultStops().filter(function (s) { return s.day === activeDay; });
+      replaceDayStops(activeDay, defaults);
+      showToast('Día restaurado');
+    }
+
+    function deleteStop(id) {
+      state.stops = state.stops.filter(function (s) { return s.id !== id; });
+      expandedStopId = null;
+      persistState();
+      renderHeader();
+      renderRoute();
+      if (mapInitialized) renderMapData();
+      showToast('Parada eliminada');
+    }
+
+    function openAddStopModal() {
+      document.getElementById('newStopName').value = '';
+      document.getElementById('newStopTime').value = 'Flexible';
+      document.getElementById('newStopBadge').value = 'Extra';
+      document.getElementById('newStopNotes').value = '';
+      document.getElementById('addStopModal').classList.remove('hidden');
+    }
+    function closeAddStopModal() { document.getElementById('addStopModal').classList.add('hidden'); }
+    function saveNewStop() {
+      var name = document.getElementById('newStopName').value.trim();
+      if (!name) { showToast('Escribe un nombre'); return; }
+      var dayStops = getDayStops(activeDay);
+      var ref = dayStops.length ? dayStops[dayStops.length - 1] : BASE_HOME;
+      state.stops.push({
+        id: 'custom-' + Date.now(),
+        day: activeDay,
+        time: document.getElementById('newStopTime').value.trim() || 'Flexible',
+        name: name,
+        lat: ref.lat + 0.0015,
+        lng: ref.lng + 0.0015,
+        badge: document.getElementById('newStopBadge').value.trim() || 'Extra',
+        visited: false,
+        audioId: '',
+        notes: document.getElementById('newStopNotes').value.trim()
+      });
+      persistState();
+      closeAddStopModal();
+      renderHeader();
+      renderRoute();
+      if (mapInitialized) renderMapData();
+      showToast('Parada añadida');
+    }
+
+    // =========================================================================
+    // 6. MAPA LEAFLET (SIN API KEY) + OSRM REAL + FALLBACK + BOTTOM SHEET
+    // =========================================================================
+    var MAP_LAYERS = [
+      { name: 'OpenStreetMap', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '© OpenStreetMap' },
+      { name: 'Esri Callejero', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', attr: '© Esri' },
+      { name: 'Satélite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attr: '© Esri Imagery' }
+    ];
+
+    function initMap(forceRetry) {
+      try {
+        if (mapInitialized && !forceRetry) return;
+        var fallback = document.getElementById('mapFallbackBox');
+        if (typeof window.L === 'undefined') {
+          if (fallback) fallback.classList.remove('hidden');
+          return;
+        }
+        if (fallback) fallback.classList.add('hidden');
+        if (map) { map.remove(); map = null; }
+
+        map = L.map('mapContainer', { zoomControl: false }).setView([41.40363, 2.17436], 13);
+        setMapTileLayer(0);
+
+        markersGroup = L.layerGroup().addTo(map);
+        transitGroup = L.layerGroup().addTo(map);
+        routeGroup = L.layerGroup().addTo(map);
+
+        map.on('click', function (e) {
+          if (isSimulatingGps) {
+            setUserPosition(e.latlng.lat, e.latlng.lng, 15, true);
+            showToast('Ubicación simulada actualizada');
+          }
+        });
+
+        mapInitialized = true;
+        renderMapData();
+      } catch (e) {
+        var fb = document.getElementById('mapFallbackBox');
+        if (fb) fb.classList.remove('hidden');
+      }
+    }
+
+    function setMapTileLayer(idx) {
+      if (!map) return;
+      currentLayerIdx = idx % MAP_LAYERS.length;
+      if (currentTileLayer) map.removeLayer(currentTileLayer);
+      var cfg = MAP_LAYERS[currentLayerIdx];
+      var errCount = 0;
+      currentTileLayer = L.tileLayer(cfg.url, { maxZoom: 19, attribution: cfg.attr });
+      currentTileLayer.on('tileerror', function () {
+        errCount++;
+        if (errCount === 4 && currentLayerIdx === 0) setMapTileLayer(1);
+      });
+      currentTileLayer.addTo(map);
+    }
+
+    function cycleMapLayer() {
+      setMapTileLayer(currentLayerIdx + 1);
+      showToast('Mapa: ' + MAP_LAYERS[currentLayerIdx].name);
+    }
+
+    function toggleTransitLayer() {
+      showTransit = !showTransit;
+      var btn = document.getElementById('btnTransitToggle');
+      if (btn) {
+        btn.className = showTransit
+          ? 'w-11 h-11 rounded-full bg-[#007AFF] text-white shadow flex items-center justify-center text-base active:scale-95'
+          : 'w-11 h-11 rounded-full ios-glass border border-black/[0.08] dark:border-white/[0.12] shadow flex items-center justify-center text-base active:scale-95';
+      }
+      renderTransitMarkers();
+    }
+
+    function renderTransitMarkers() {
+      if (!transitGroup || typeof window.L === 'undefined') return;
+      transitGroup.clearLayers();
+      if (!showTransit) return;
+
+      var homeIcon = L.divIcon({
+        className: '',
+        html: '<div style="width:30px;height:30px;border-radius:50%;background:#DC2626;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,0.35);">🏠</div>',
+        iconSize: [30, 30], iconAnchor: [15, 15]
+      });
+      L.marker([BASE_HOME.lat, BASE_HOME.lng], { icon: homeIcon })
+        .bindPopup('<strong>' + esc(BASE_HOME.name) + '</strong><br/>' + esc(BASE_HOME.address))
+        .addTo(transitGroup);
+
+      TRANSIT_HUBS.forEach(function (h) {
+        var ic = L.divIcon({
+          className: '',
+          html: '<div style="padding:2px 6px;border-radius:99px;background:#5856D6;color:#fff;border:2px solid #fff;font-size:10px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,0.3);">' + esc(h.code) + '</div>',
+          iconSize: [30, 22], iconAnchor: [15, 11]
+        });
+        L.marker([h.lat, h.lng], { icon: ic })
+          .bindPopup('<strong>' + esc(h.name) + '</strong><br/>' + esc(h.desc))
+          .addTo(transitGroup);
+      });
+    }
+
+    function renderMapData() {
+      if (!map || !markersGroup) return;
+      try {
+        markersGroup.clearLayers();
+        routeGroup.clearLayers();
+        renderTransitMarkers();
+
+        var list = getDayStops(activeDay);
+        var nextPendingIdx = -1;
+        for (var i = 0; i < list.length; i++) {
+          if (!list[i].visited) { nextPendingIdx = i; break; }
+        }
+
+        list.forEach(function (s, idx) {
+          var bg = s.visited ? '#30D158' : (idx === nextPendingIdx ? '#007AFF' : '#1C1C1E');
+          var icon = L.divIcon({
+            className: '',
+            html: '<div style="width:30px;height:30px;border-radius:50%;background:' + bg + ';color:#fff;border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,0.35);">' + (s.visited ? '✓' : (idx + 1)) + '</div>',
+            iconSize: [30, 30], iconAnchor: [15, 15]
+          });
+          var m = L.marker([s.lat, s.lng], { icon: icon }).addTo(markersGroup);
+          m.on('click', function () { openBottomSheet(s.id); });
+        });
+
+        drawOsrmRoute(list, nextPendingIdx);
+        updateUserMarkerOnMap();
+      } catch (e) {}
+    }
+
+    function drawOsrmRoute(list, nextPendingIdx) {
+      if (!routeGroup || list.length < 2) return;
+      var profile = (DAY_META[activeDay] && DAY_META[activeDay].osrm) || 'foot';
+      var coordsStr = list.map(function (s) { return s.lng.toFixed(5) + ',' + s.lat.toFixed(5); }).join(';');
+      var cacheKey = profile + ':' + coordsStr;
+      var badge = document.getElementById('mapRouteBadge');
+
+      // Tramo cian discontinuo desde GPS a la siguiente parada pendiente
+      if (userPos && nextPendingIdx !== -1) {
+        var target = list[nextPendingIdx];
+        L.polyline([[userPos.lat, userPos.lng], [target.lat, target.lng]], {
+          color: '#06B6D4', weight: 4, dashArray: '7, 8', opacity: 0.9
+        }).addTo(routeGroup);
+      }
+
+      if (osrmCache[cacheKey]) {
+        L.polyline(osrmCache[cacheKey], { color: '#007AFF', weight: 4.5, opacity: 0.85 }).addTo(routeGroup);
+        if (badge) badge.textContent = profile === 'driving' ? '🚗 Ruta real (caché)' : '🚶 Ruta real a pie';
+        return;
+      }
+
+      // Fallback inmediato en línea discontinua mientras carga OSRM
+      var fallbackLine = L.polyline(list.map(function (s) { return [s.lat, s.lng]; }), {
+        color: '#007AFF', weight: 3.5, dashArray: '6, 8', opacity: 0.6
+      }).addTo(routeGroup);
+      if (badge) badge.textContent = 'Calculando ruta...';
+
+      var url = 'https://router.project-osrm.org/route/v1/' + profile + '/' + coordsStr + '?overview=full&geometries=geojson';
+      fetch(url)
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.routes && data.routes[0] && data.routes[0].geometry) {
+            var latlngs = data.routes[0].geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
+            osrmCache[cacheKey] = latlngs;
+            try { localStorage.setItem(OSRM_CACHE_KEY, JSON.stringify(osrmCache)); } catch (e) {}
+            if (routeGroup) {
+              routeGroup.removeLayer(fallbackLine);
+              L.polyline(latlngs, { color: '#007AFF', weight: 4.5, opacity: 0.85 }).addTo(routeGroup);
+            }
+            if (badge) badge.textContent = profile === 'driving' ? '🚗 Ruta real coche' : '🚶 Ruta real a pie';
+          } else {
+            if (badge) badge.textContent = 'Ruta estimada (offline)';
+          }
+        })
+        .catch(function () {
+          if (badge) badge.textContent = 'Ruta estimada (offline)';
+        });
+    }
+
+    function fitRouteBounds() {
+      if (!map) return;
+      var list = getDayStops(activeDay);
+      if (!list.length) return;
+      var pts = list.map(function (s) { return [s.lat, s.lng]; });
+      if (userPos) pts.push([userPos.lat, userPos.lng]);
+      map.fitBounds(pts, { padding: [36, 36] });
+    }
+
+    function focusStopOnMap(id) {
+      switchTab('mapa');
+      setTimeout(function () {
+        var s = state.stops.find(function (x) { return x.id === id; });
+        if (s && map) {
+          map.setView([s.lat, s.lng], 16);
+          openBottomSheet(id);
+        }
+      }, 200);
+    }
+
+    function openBottomSheet(id) {
+      var s = state.stops.find(function (x) { return x.id === id; });
+      if (!s) return;
+      selectedBsStopId = id;
+      var origin = userPos || BASE_HOME;
+      document.getElementById('bsTime').textContent = s.time + (s.badge ? ' · ' + s.badge : '');
+      document.getElementById('bsTitle').textContent = s.name;
+      document.getElementById('bsMeta').textContent = getDynamicTransitHint(origin.lat, origin.lng, s);
+      document.getElementById('bsNotes').textContent = s.notes || '';
+      document.getElementById('bsCheckBtn').textContent = s.visited ? '✓ Hecho' : 'Marcar hecho';
+      document.getElementById('bsAudioBtn').classList.toggle('opacity-40', !s.audioId);
+      document.getElementById('bsAppleLink').href = 'https://maps.apple.com/?daddr=' + s.lat + ',' + s.lng + '&dirflg=' + (s.day === 3 ? 'd' : 'w');
+      document.getElementById('bsGoogleLink').href = 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng + '&travelmode=' + (s.day === 3 ? 'driving' : 'walking');
+      document.getElementById('mapBottomSheet').classList.remove('hidden');
+    }
+
+    function closeBottomSheet() {
+      selectedBsStopId = null;
+      var el = document.getElementById('mapBottomSheet');
+      if (el) el.classList.add('hidden');
+    }
+    function bsToggleVisited() {
+      if (!selectedBsStopId) return;
+      toggleVisited(selectedBsStopId);
+      openBottomSheet(selectedBsStopId);
+    }
+    function bsPlayAudio() {
+      var s = state.stops.find(function (x) { return x.id === selectedBsStopId; });
+      if (s && s.audioId) playAudio(s.audioId);
+      else showToast('Esta parada no tiene audioguía');
+    }
+
+    // =========================================================================
+    // 7. GPS ECO / PRECISO / MANUAL + PAUSA EN SEGUNDO PLANO + SIMULADOR
+    // =========================================================================
+    function updateGpsPill() {
+      var m = state.settings.gpsMode || 'eco';
+      var dot = document.getElementById('gpsDot');
+      var txt = document.getElementById('gpsPillText');
+      if (!dot || !txt) return;
+      if (isSimulatingGps) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        txt.textContent = 'GPS: Sim';
+      } else if (m === 'eco') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        txt.textContent = 'GPS: Eco';
+      } else if (m === 'precise') {
+        dot.className = 'w-2 h-2 rounded-full bg-[#007AFF]';
+        txt.textContent = 'GPS: Preciso';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-gray-400';
+        txt.textContent = 'GPS: Manual';
+      }
+    }
+
+    function cycleGpsMode() {
+      isSimulatingGps = false;
+      var simB = document.getElementById('simBanner');
+      if (simB) simB.classList.add('hidden');
+      var modes = ['eco', 'precise', 'manual'];
+      var next = modes[(modes.indexOf(state.settings.gpsMode) + 1) % modes.length];
+      state.settings.gpsMode = next;
+      persistState();
+      startGpsEngine();
+      showToast('GPS cambiado a: ' + (next === 'eco' ? 'Eco (60s)' : next === 'precise' ? 'Preciso' : 'Manual'));
+    }
+
+    function stopGpsHardware() {
+      if (gpsWatchId !== null && navigator.geolocation) {
+        try { navigator.geolocation.clearWatch(gpsWatchId); } catch (e) {}
+        gpsWatchId = null;
+      }
+      if (gpsIntervalId !== null) {
+        clearInterval(gpsIntervalId);
+        gpsIntervalId = null;
+      }
+    }
+
+    function startGpsEngine() {
+      try {
+        stopGpsHardware();
+        updateGpsPill();
+        if (state.settings.gpsMode === 'manual' || !navigator.geolocation || document.hidden) return;
+
+        var onPos = function (pos) {
+          if (isSimulatingGps) return;
+          var now = Date.now();
+          if (state.settings.gpsMode === 'precise' && userPos && now - lastGpsUpdateMs < 4000) {
+            if (haversineMeters(userPos.lat, userPos.lng, pos.coords.latitude, pos.coords.longitude) < 25) return;
+          }
+          lastGpsUpdateMs = now;
+          setUserPosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || 30, false);
+        };
+        var onErr = function () {};
+
+        if (state.settings.gpsMode === 'eco') {
+          navigator.geolocation.getCurrentPosition(onPos, onErr, { enableHighAccuracy: false, timeout: 10000, maximumAge: 30000 });
+          gpsIntervalId = setInterval(function () {
+            if (!document.hidden && !isSimulatingGps) {
+              navigator.geolocation.getCurrentPosition(onPos, onErr, { enableHighAccuracy: false, timeout: 10000, maximumAge: 30000 });
+            }
+          }, 60000);
+        } else if (state.settings.gpsMode === 'precise') {
+          gpsWatchId = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopGpsHardware();
+      else startGpsEngine();
+    });
+
+    function setUserPosition(lat, lng, acc, isSim) {
+      userPos = { lat: lat, lng: lng, acc: acc || 20, sim: !!isSim };
+      updateUserMarkerOnMap();
+      renderRoute();
+      if (mapInitialized && activeTab === 'mapa') renderMapData();
+      checkAudioRadar(lat, lng);
+    }
+
+    function updateUserMarkerOnMap() {
+      if (!map || !userPos || typeof window.L === 'undefined') return;
+      if (userMarker) map.removeLayer(userMarker);
+      if (userAccuracyCircle) map.removeLayer(userAccuracyCircle);
+      userAccuracyCircle = L.circle([userPos.lat, userPos.lng], {
+        radius: Math.min(userPos.acc || 25, 180),
+        color: '#0A84FF', fillColor: '#0A84FF', fillOpacity: 0.14, weight: 1
+      }).addTo(map);
+      var uIcon = L.divIcon({
+        className: '',
+        html: '<div style="position:relative;width:18px;height:18px;"><div class="gps-pulse-ring"></div><div style="position:absolute;inset:2px;border-radius:50%;background:#0A84FF;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4);"></div></div>',
+        iconSize: [18, 18], iconAnchor: [9, 9]
+      });
+      userMarker = L.marker([userPos.lat, userPos.lng], { icon: uIcon, zIndexOffset: 900 }).addTo(map);
+    }
+
+    function centerOnUser() {
+      if (userPos && map) {
+        map.setView([userPos.lat, userPos.lng], 16);
+      } else if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          setUserPosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, false);
+          if (map) map.setView([pos.coords.latitude, pos.coords.longitude], 16);
+        }, function () {
+          showToast('Activa la ubicación en Safari (Ajustes → Localización)');
+        });
+      }
+    }
+
+    function toggleSimMode() {
+      isSimulatingGps = !isSimulatingGps;
+      var b = document.getElementById('simBanner');
+      if (b) b.classList.toggle('hidden', !isSimulatingGps);
+      updateGpsPill();
+      showToast(isSimulatingGps ? 'Toca el mapa para simular GPS' : 'Simulador desactivado');
+    }
+
+    // =========================================================================
+    // 8. MOTOR AUDIOGUÍA ROBUSTO PARA iOS SAFARI (FRASE A FRASE + RADAR)
+    // =========================================================================
+    var BAD_VOICES = ['eddy', 'flo', 'grandma', 'grandpa', 'reed', 'rocko', 'sandy', 'shelley', 'albert', 'zarvox', 'whisper', 'bubbles', 'boing'];
+
+    function scoreVoice(v) {
+      var name = (v.name || '').toLowerCase();
+      var lang = (v.lang || '').toLowerCase();
+      if (lang.indexOf('es') !== 0) return -1000;
+      for (var i = 0; i < BAD_VOICES.length; i++) if (name.indexOf(BAD_VOICES[i]) !== -1) return -500;
+      var s = lang === 'es-es' ? 40 : 15;
+      if (name.indexOf('enhanced') !== -1 || name.indexOf('mejorad') !== -1 || name.indexOf('premium') !== -1 || name.indexOf('siri') !== -1) s += 60;
+      if (name.indexOf('mónica') !== -1 || name.indexOf('monica') !== -1 || name.indexOf('jorge') !== -1) s += 35;
+      if (name.indexOf('google español') !== -1 || name.indexOf('helena') !== -1) s += 25;
+      return s;
+    }
+
+    function initSpeech() {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        var load = function () {
+          var all = speechSynthesis.getVoices() || [];
+          rankedVoices = all.map(function (v) { return { v: v, s: scoreVoice(v) }; })
+            .filter(function (x) { return x.s > -200; })
+            .sort(function (a, b) { return b.s - a.s; });
+          var sel = document.getElementById('voiceSelect');
+          if (!sel) return;
+          if (!rankedVoices.length) {
+            sel.innerHTML = '<option value="">Voz del sistema (es-ES)</option>';
+            return;
+          }
+          var saved = state.settings.voiceUri;
+          var exists = rankedVoices.some(function (x) { return x.v.voiceURI === saved; });
+          var activeUri = exists ? saved : rankedVoices[0].v.voiceURI;
+          if (!exists) state.settings.voiceUri = activeUri;
+
+          sel.innerHTML = rankedVoices.map(function (x) {
+            var star = x.s >= 80 ? ' ★' : '';
+            return '<option value="' + esc(x.v.voiceURI) + '"' + (x.v.voiceURI === activeUri ? ' selected' : '') + '>' + esc(x.v.name) + ' (' + esc(x.v.lang) + ')' + star + '</option>';
+          }).join('');
+
+          var chosen = rankedVoices.find(function (x) { return x.v.voiceURI === activeUri; }) || rankedVoices[0];
+          var badge = document.getElementById('voiceQualityBadge');
+          if (badge && chosen) badge.textContent = chosen.s >= 80 ? 'Alta calidad' : 'Estándar';
+        };
+        load();
+        speechSynthesis.onvoiceschanged = load;
+        setTimeout(load, 600);
+      } catch (e) {}
+    }
+
+    function getSelectedVoice() {
+      var found = rankedVoices.find(function (x) { return x.v.voiceURI === state.settings.voiceUri; });
+      return found ? found.v : (rankedVoices[0] ? rankedVoices[0].v : null);
+    }
+
+    function onSelectVoice(uri) {
+      state.settings.voiceUri = uri;
+      persistState();
+    }
+
+    function setAudioRate(r) {
+      state.settings.rate = r;
+      persistState();
+      updateRateButtons();
+    }
+
+    function updateRateButtons() {
+      var r = state.settings.rate || 1;
+      [{ id: 'rateBtn-085', v: 0.85 }, { id: 'rateBtn-1', v: 1 }, { id: 'rateBtn-115', v: 1.15 }].forEach(function (b) {
+        var el = document.getElementById(b.id);
+        if (el) el.className = b.v === r ? 'min-h-[34px] px-3 rounded-lg text-xs font-bold bg-[#007AFF] text-white' : 'min-h-[34px] px-3 rounded-lg text-xs font-bold bg-black/[0.06] dark:bg-white/[0.1]';
+      });
+    }
+
+    function testVoice() {
+      if (!('speechSynthesis' in window)) { showToast('Audio no soportado'); return; }
+      stopAudio();
+      var u = new SpeechSynthesisUtterance('Hola, soy tu audioguía de Barcelona y Montserrat.');
+      var v = getSelectedVoice();
+      if (v) u.voice = v;
+      u.lang = v ? v.lang : 'es-ES';
+      u.rate = state.settings.rate || 1;
+      speechSynthesis.speak(u);
+    }
+
+    function splitSentences(text) {
+      var m = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g);
+      return (m || [text]).map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+
+    function playAudio(id) {
+      var item = AUDIO_GUIDES.find(function (a) { return a.id === id; });
+      if (!item || !('speechSynthesis' in window)) { showToast('Audioguía no disponible'); return; }
+      speechSynthesis.cancel();
+      clearTimeout(audioTimer);
+
+      audioToken++;
+      var myToken = audioToken;
+      currentAudioId = id;
+      isPlaying = true;
+      isPaused = false;
+      audioChunks = splitSentences(item.script);
+      audioChunkIdx = 0;
+
+      if (state.listened.indexOf(id) === -1) { state.listened.push(id); persistState(); }
+
+      document.getElementById('mpTitle').textContent = item.title;
+      document.getElementById('mpProgress').style.width = '0%';
+      document.getElementById('miniPlayer').classList.remove('hidden');
+      document.getElementById('mpPlayBtn').textContent = '⏸';
+      document.getElementById('transcriptTitle').textContent = item.title;
+      document.getElementById('audioTranscriptCard').classList.remove('hidden');
+      renderAudioList();
+      speakChunk(myToken);
+    }
+
+    function speakChunk(token) {
+      if (token !== audioToken || !isPlaying || isPaused) return;
+      if (audioChunkIdx >= audioChunks.length) {
+        isPlaying = false;
+        document.getElementById('mpProgress').style.width = '100%';
+        document.getElementById('mpPlayBtn').textContent = '▶';
+        renderTranscript();
+        renderAudioList();
+        return;
+      }
+      document.getElementById('mpProgress').style.width = Math.round((audioChunkIdx / audioChunks.length) * 100) + '%';
+      renderTranscript();
+
+      var u = new SpeechSynthesisUtterance(audioChunks[audioChunkIdx]);
+      var v = getSelectedVoice();
+      if (v) u.voice = v;
+      u.lang = v ? v.lang : 'es-ES';
+      u.rate = state.settings.rate || 1;
+      u.onend = function () {
+        if (token !== audioToken || isPaused) return;
+        audioChunkIdx++;
+        audioTimer = setTimeout(function () { speakChunk(token); }, 220);
+      };
+      u.onerror = function () {
+        if (token !== audioToken) return;
+        isPlaying = false;
+        document.getElementById('mpPlayBtn').textContent = '▶';
+      };
+      speechSynthesis.speak(u);
+    }
+
+    function renderTranscript() {
+      var box = document.getElementById('transcriptLines');
+      if (!box) return;
+      box.innerHTML = audioChunks.map(function (line, i) {
+        var active = i === audioChunkIdx && isPlaying;
+        return '<p class="px-2 py-1 rounded-lg ' + (active ? 'bg-[#007AFF]/12 text-[#007AFF] dark:text-[#64B5FF] font-semibold' : 'text-[#6E6E73] dark:text-[#AEAEB2]') + '">' + esc(line) + '</p>';
+      }).join('');
+    }
+
+    function togglePlayPause() {
+      if (!currentAudioId) return;
+      if (isPlaying && !isPaused) {
+        isPaused = true;
+        clearTimeout(audioTimer);
+        speechSynthesis.cancel();
+        document.getElementById('mpPlayBtn').textContent = '▶';
+      } else if (isPaused) {
+        isPaused = false;
+        document.getElementById('mpPlayBtn').textContent = '⏸';
+        speakChunk(audioToken);
+      } else {
+        playAudio(currentAudioId);
+      }
+    }
+
+    function stopAudio() {
+      audioToken++;
+      clearTimeout(audioTimer);
+      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+      isPlaying = false; isPaused = false; currentAudioId = null;
+      document.getElementById('miniPlayer').classList.add('hidden');
+      document.getElementById('audioTranscriptCard').classList.add('hidden');
+      renderAudioList();
+    }
+
+    function toggleRadar(val) {
+      state.settings.radar = !!val;
+      persistState();
+    }
+
+    function checkAudioRadar(lat, lng) {
+      if (!state.settings.radar) return;
+      for (var i = 0; i < AUDIO_GUIDES.length; i++) {
+        var a = AUDIO_GUIDES[i];
+        if (radarNotifiedIds[a.id]) continue;
+        if (haversineMeters(lat, lng, a.lat, a.lng) <= 150) {
+          radarNotifiedIds[a.id] = true;
+          pendingRadarAudioId = a.id;
+          document.getElementById('radarAlertTitle').textContent = a.title;
+          document.getElementById('radarAlert').classList.remove('hidden');
+          break;
+        }
+      }
+    }
+
+    function playRadarAudio() {
+      document.getElementById('radarAlert').classList.add('hidden');
+      if (pendingRadarAudioId) playAudio(pendingRadarAudioId);
+    }
+
+    function renderAudioList() {
+      try {
+        var rt = document.getElementById('radarToggle');
+        if (rt) rt.checked = state.settings.radar !== false;
+        updateRateButtons();
+        var box = document.getElementById('audioList');
+        if (!box) return;
+        box.innerHTML = AUDIO_GUIDES.map(function (a) {
+          var active = currentAudioId === a.id && isPlaying;
+          var heard = state.listened.indexOf(a.id) !== -1;
+          return '<div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 border ' + (active ? 'border-[#007AFF]' : 'border-black/[0.06] dark:border-white/[0.08]') + ' flex items-center justify-between gap-3">' +
+            '<div class="min-w-0">' +
+              '<div class="flex items-center gap-1.5">' +
+                '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-black/[0.05] dark:bg-white/[0.1] text-[#6E6E73] dark:text-[#AEAEB2]">Día ' + a.day + '</span>' +
+                '<span class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">' + esc(a.duration) + (heard ? ' · ✓ Oído' : '') + '</span>' +
+              '</div>' +
+              '<h4 class="text-[14px] font-bold truncate mt-0.5">' + esc(a.title) + '</h4>' +
+            '</div>' +
+            '<button onclick="playAudio(\'' + esc(a.id) + '\')" class="w-11 h-11 rounded-full ' + (active ? 'bg-emerald-500 text-white' : 'bg-[#007AFF]/12 text-[#007AFF] dark:text-[#64B5FF]') + ' flex items-center justify-center text-sm font-bold shrink-0">' + (active ? '🔊' : '▶') + '</button>' +
+          '</div>';
+        }).join('');
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 9. PESTAÑA MÁS (EXTRAS 1 TOQUE, GASTOS ENTRE 2, BACKUP)
+    // =========================================================================
+    function renderMore() {
+      try {
+        var exBox = document.getElementById('extrasList');
+        if (exBox) {
+          exBox.innerHTML = EXTRAS_ITEMS.map(function (item) {
+            var added = state.stops.some(function (s) { return s.day === activeDay && s.name === item.name; });
+            return '<div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-1.5"><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#007AFF]/10 text-[#007AFF] dark:text-[#64B5FF]">' + esc(item.badge) + '</span></div>' +
+                '<div class="text-[13px] font-bold mt-0.5 truncate">' + esc(item.name) + '</div>' +
+                '<div class="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] line-clamp-1">' + esc(item.notes) + '</div>' +
+              '</div>' +
+              '<button onclick="addExtraToDay(\'' + esc(item.id) + '\')" ' + (added ? 'disabled' : '') + ' class="min-h-[38px] px-3 rounded-xl text-xs font-bold shrink-0 ' + (added ? 'bg-emerald-500/15 text-emerald-600' : 'bg-[#007AFF] text-white active:scale-95') + '">' + (added ? '✓ Añadido' : '+ Añadir') + '</button>' +
+            '</div>';
+          }).join('');
+        }
+        renderExpenses();
+      } catch (e) {}
+    }
+
+    function addExtraToDay(extraId) {
+      var item = EXTRAS_ITEMS.find(function (x) { return x.id === extraId; });
+      if (!item) return;
+      state.stops.push({
+        id: 'ext-' + Date.now(),
+        day: activeDay,
+        time: item.time,
+        name: item.name,
+        lat: item.lat,
+        lng: item.lng,
+        badge: item.badge,
+        visited: false,
+        audioId: '',
+        notes: item.notes
+      });
+      persistState();
+      renderHeader();
+      renderRoute();
+      renderMore();
+      if (mapInitialized) renderMapData();
+      showToast('Añadido al día activo');
+    }
+
+    function addExpense() {
+      var desc = document.getElementById('expDesc').value.trim();
+      var amt = parseFloat(document.getElementById('expAmt').value);
+      var payer = document.getElementById('expPayer').value;
+      if (!desc || isNaN(amt) || amt <= 0) { showToast('Introduce concepto e importe'); return; }
+      state.expenses.push({ id: 'e-' + Date.now(), desc: desc, amount: amt, payer: payer });
+      document.getElementById('expDesc').value = '';
+      document.getElementById('expAmt').value = '';
+      persistState();
+      renderExpenses();
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(function (e) { return e.id !== id; });
+      persistState();
+      renderExpenses();
+    }
+
+    function renderExpenses() {
+      var total = 0, paidA = 0, paidB = 0;
+      state.expenses.forEach(function (e) {
+        total += e.amount;
+        if (e.payer === 'A') paidA += e.amount;
+        else if (e.payer === 'B') paidB += e.amount;
+        else { paidA += e.amount / 2; paidB += e.amount / 2; }
+      });
+      document.getElementById('expTotalBadge').textContent = total.toFixed(2).replace('.', ',') + ' €';
+      var diff = (paidA - paidB) / 2;
+      var settle = document.getElementById('expSettlement');
+      if (Math.abs(diff) < 0.01) settle.textContent = 'Cuentas en paz · ' + (total / 2).toFixed(2).replace('.', ',') + ' € por persona.';
+      else if (diff > 0) settle.textContent = 'Persona B debe ' + diff.toFixed(2).replace('.', ',') + ' € a Persona A.';
+      else settle.textContent = 'Persona A debe ' + Math.abs(diff).toFixed(2).replace('.', ',') + ' € a Persona B.';
+
+      var list = document.getElementById('expensesList');
+      list.innerHTML = state.expenses.map(function (e) {
+        var who = e.payer === 'A' ? 'Pers. A' : e.payer === 'B' ? 'Pers. B' : 'A medias';
+        return '<div class="flex items-center justify-between py-2 border-b border-black/[0.05] dark:border-white/[0.06] text-xs">' +
+          '<div class="min-w-0"><div class="font-semibold truncate">' + esc(e.desc) + '</div><div class="text-[10px] text-[#6E6E73]">' + who + '</div></div>' +
+          '<div class="flex items-center gap-2 shrink-0"><span class="font-bold">' + e.amount.toFixed(2).replace('.', ',') + ' €</span><button onclick="deleteExpense(\'' + esc(e.id) + '\')" class="text-red-500 font-bold px-1">✕</button></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function exportBackup() {
+      try {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'bcn-montserrat-backup.json';
+        a.click();
+        showToast('Copia JSON descargada');
+      } catch (e) { showToast('No se pudo exportar'); }
+    }
+
+    function importBackup(ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.stops)) throw new Error('Formato inválido');
+          localStorage.setItem(LS_KEY, JSON.stringify(parsed));
+          loadState();
+          renderAllUI();
+          showToast('Copia importada con éxito');
+        } catch (e) { showToast('Archivo JSON inválido'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function factoryReset() {
+      localStorage.removeItem(LS_KEY);
+      localStorage.removeItem(OSRM_CACHE_KEY);
+      state = getDefaultState();
+      persistState();
+      activeDay = 2;
+      renderAllUI();
+      if (mapInitialized) renderMapData();
+      showToast('Datos restaurados de fábrica');
+    }
+
+    // =========================================================================
+    // 10. GENERACIÓN DE APPLE-TOUCH-ICON 180x180 EN CANVAS (SIN roundRect)
+    // =========================================================================
+    function generateAppleTouchIcon() {
+      try {
+        var c = document.createElement('canvas');
+        c.width = 180; c.height = 180;
+        var ctx = c.getContext('2d');
+        if (!ctx) return;
+
+        var bg = ctx.createLinearGradient(0, 0, 45, 180);
+        bg.addColorStop(0, '#0B1B3B');
+        bg.addColorStop(0.55, '#142C5E');
+        bg.addColorStop(1, '#1E3A8A');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 180, 180);
+
+        var glow = ctx.createRadialGradient(90, 48, 4, 90, 48, 65);
+        glow.addColorStop(0, 'rgba(253,230,138,0.65)');
+        glow.addColorStop(1, 'rgba(245,158,11,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 180, 180);
+
+        var drawTower = function (cx, topY, baseW, topW, fill) {
+          ctx.beginPath();
+          ctx.moveTo(cx - baseW / 2, 180);
+          ctx.quadraticCurveTo(cx - baseW * 0.35, topY + 45, cx - topW / 2, topY);
+          ctx.quadraticCurveTo(cx, topY - 8, cx + topW / 2, topY);
+          ctx.quadraticCurveTo(cx + baseW * 0.35, topY + 45, cx + baseW / 2, 180);
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+        };
+        drawTower(48, 94, 30, 7, 'rgba(191,219,254,0.42)');
+        drawTower(132, 94, 30, 7, 'rgba(191,219,254,0.42)');
+        drawTower(68, 79, 32, 7, 'rgba(219,234,254,0.68)');
+        drawTower(112, 79, 32, 7, 'rgba(219,234,254,0.68)');
+        var tg = ctx.createLinearGradient(0, 62, 0, 180);
+        tg.addColorStop(0, '#FFFFFF');
+        tg.addColorStop(0.45, '#DBEAFE');
+        tg.addColorStop(1, '#1E3A8A');
+        drawTower(90, 65, 46, 10, tg);
+
+        // Estrella dorada de 12 puntas
+        ctx.beginPath();
+        for (var i = 0; i < 24; i++) {
+          var r = i % 2 === 0 ? 22 : 8;
+          var ang = (i * Math.PI) / 12 - Math.PI / 2;
+          var x = 90 + Math.cos(ang) * r;
+          var y = 48 + Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#FDE68A';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(90, 48, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFBEB';
+        ctx.fill();
+
+        var url = c.toDataURL('image/png');
+        document.getElementById('appleTouchIcon').setAttribute('href', url);
+        document.getElementById('faviconLink').setAttribute('href', url);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP SÍNCRONO INMEDIATO (RUTA PRIMERO, SUBSISTEMAS AISLADOS)
+    // =========================================================================
+    function renderAllUI() {
+      renderHeader();
+      renderRoute();
+      renderAudioList();
+      renderMore();
+      switchTab(activeTab);
+    }
+
+    // 1) Carga de estado y renderizado inmediato del DOM (sin esperar a Leaflet/GPS/Canvas)
+    loadState();
+    applyTheme();
+    renderAllUI();
+
+    // 2) Subsistemas secundarios aislados tras el primer pintado
+    setTimeout(function () {
+      generateAppleTouchIcon();
+      initSpeech();
+      startGpsEngine();
+    }, 60);
+  </script>
+</body>
+</html>
